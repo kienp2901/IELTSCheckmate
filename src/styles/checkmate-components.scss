@@ -397,6 +397,8 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 22px 20px 24px;
   background: #fff;
   color: var(--ink);
@@ -447,7 +449,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  flex: 1;
+  flex: 0 0 auto;
 }
 
 .nav-mobile-links a {
@@ -470,8 +472,9 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 24px;
-  padding-top: 20px;
+  flex: 0 0 auto;
+  margin-top: 16px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 
