@@ -51,30 +51,30 @@ const councilMembers = [
       },
     ],
   },
-  {
-    name: "Cô Vũ Phương Thảo",
-    image: MsThaoImage,
-    sections: [
-      {
-        title: "🎓 Học thuật",
-        items: [
-          "👩‍🎓 Cử nhân Sư phạm Anh – Đại học Sư phạm Hà Nội",
-          "👩‍🎓 Học bổng toàn phần chương trình trao đổi – Đại học Sư phạm Aichi",
-          "👩‍🎓 Đang theo học Thạc sĩ Applied Data Science – University of Michigan",
-        ],
-      },
-      {
-        title: "💼 Kinh nghiệm & Vai trò",
-        items: [
-          "⭐ EdTech Innovator – VinUniversity",
-          "⭐ 5 năm kinh nghiệm Quản lý Chất lượng học tập & Sản phẩm – Galaxy Education",
-          "⭐ 7+ năm làm việc trong lĩnh vực EdTech",
-          "⭐ IELTS 8.5",
-        ],
-      },
-    ],
-    profileLink: "https://www.linkedin.com/in/phuongthaovu1005/",
-  },
+  // {
+  //   name: "Cô Vũ Phương Thảo",
+  //   image: MsThaoImage,
+  //   sections: [
+  //     {
+  //       title: "🎓 Học thuật",
+  //       items: [
+  //         "👩‍🎓 Cử nhân Sư phạm Anh – Đại học Sư phạm Hà Nội",
+  //         "👩‍🎓 Học bổng toàn phần chương trình trao đổi – Đại học Sư phạm Aichi",
+  //         "👩‍🎓 Đang theo học Thạc sĩ Applied Data Science – University of Michigan",
+  //       ],
+  //     },
+  //     {
+  //       title: "💼 Kinh nghiệm & Vai trò",
+  //       items: [
+  //         "⭐ EdTech Innovator – VinUniversity",
+  //         "⭐ 5 năm kinh nghiệm Quản lý Chất lượng học tập & Sản phẩm – Galaxy Education",
+  //         "⭐ 7+ năm làm việc trong lĩnh vực EdTech",
+  //         "⭐ IELTS 8.5",
+  //       ],
+  //     },
+  //   ],
+  //   profileLink: "https://www.linkedin.com/in/phuongthaovu1005/",
+  // },
   {
     name: "Thầy Nguyễn Duy Anh",
     image: MrDuyAnhImage,
