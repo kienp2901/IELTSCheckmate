@@ -17,6 +17,12 @@ import RegisterLayout from "./pages/Register/RegisterLayout";
 import RegisterForm from "./pages/Register/RegisterForm";
 import ThankyouLayout from "./pages/Thankyou/ThankyouLayout";
 import ThankyouForm from "./pages/Thankyou/ThankyouForm";
+import TermsLayout from "./pages/Terms/TermsLayout";
+import TermsContent from "./pages/Terms/TermsContent";
+import PrivacyLayout from "./pages/Privacy/PrivacyLayout";
+import PrivacyContent from "./pages/Privacy/PrivacyContent";
+import PaymentLayout from "./pages/Payment/PaymentLayout";
+import PaymentContent from "./pages/Payment/PaymentContent";
 // const Home = lazy(() => import('./pages/Home'));
 // const PackageManagement = lazy(() => import('./pages/PackageManagement'));
 
@@ -38,20 +44,49 @@ function App() {
           <BrowserRouter>
             <DialogProvider>
               <Routes>
-                <Route path="/">
-                  {/* <Route index Component={LandingPage}  /> */}
-                  <Route path="wordpress" Component={Layout}>
-                    <Route index Component={LandingPage} />
-                  </Route>
-                  <Route path="wordpress/contact" Component={ContactLayout}>
-                    <Route index Component={ContactForm} />
-                  </Route>
-                  <Route path="wordpress/register" Component={RegisterLayout}>
-                    <Route index Component={RegisterForm} />
-                  </Route>
-                  <Route path="wordpress/thankyou" Component={ThankyouLayout}>
-                    <Route index Component={ThankyouForm} />
-                  </Route>
+                {/* <Route index Component={LandingPage}  /> */}
+                {/* <Route path="/wordpress/" Component={Layout}>
+                  <Route index Component={LandingPage} />
+                </Route>
+                <Route path="/wordpress/contact" Component={ContactLayout}>
+                  <Route index Component={ContactForm} />
+                </Route>
+                <Route path="/wordpress/register" Component={RegisterLayout}>
+                  <Route index Component={RegisterForm} />
+                </Route>
+                <Route path="/wordpress/thankyou" Component={ThankyouLayout}>
+                  <Route index Component={ThankyouForm} />
+                </Route>
+                <Route path="/wordpress/terms" Component={TermsLayout}>
+                  <Route index Component={TermsContent} />
+                </Route>
+                <Route path="/wordpress/privacy" Component={PrivacyLayout}>
+                  <Route index Component={PrivacyContent} />
+                </Route>
+                <Route path="/wordpress/payment" Component={PaymentLayout}>
+                  <Route index Component={PaymentContent} />
+                </Route> */}
+
+                <Route path="/" Component={Layout}>
+                  <Route index Component={LandingPage} />
+                </Route>
+                <Route path="/contact" Component={ContactLayout}>
+                  <Route index Component={ContactForm} />
+                </Route>
+                <Route path="/register" Component={RegisterLayout}>
+                  <Route index Component={RegisterForm} />
+                </Route>
+                <Route path="/thankyou" Component={ThankyouLayout}>
+                  <Route index Component={ThankyouForm} />
+                </Route>
+                <Route path="/terms" Component={TermsLayout}>
+                  <Route index Component={TermsContent} />
+                </Route>
+                <Route path="/privacy" Component={PrivacyLayout}>
+                  <Route index Component={PrivacyContent} />
+                </Route>
+                <Route path="/payment" Component={PaymentLayout}>
+                  <Route index Component={PaymentContent} />
                 </Route>
               </Routes>
             </DialogProvider>
