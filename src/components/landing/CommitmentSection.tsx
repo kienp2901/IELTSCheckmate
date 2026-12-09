@@ -1,9 +1,6 @@
-import { useDialog } from "@/contexts/DialogContext"
 import { ScaleFade } from "./motion"
 
 export default function CommitmentSection() {
-  const { openDialog } = useDialog()
-
   return (
     <section className="section">
       <div className="container">
@@ -11,24 +8,25 @@ export default function CommitmentSection() {
           <div className="commitment">
             <div>
               <div className="kicker">Commitment</div>
-              <h2>Cam kết đồng hành đến khi bạn đạt band mục tiêu*</h2>
-              <p>
-                Cam kết đầu ra có điều kiện; hỗ trợ bổ sung và duy trì quyền website theo chính sách đến khi đạt band.
-              </p>
+              <h2>Cam kết đồng hành đến khi bạn đạt band mục tiêu</h2>
+              <p>Chính sách sòng phẳng, minh bạch ngay từ ngày nhập học—không điều khoản ẩn:</p>
               <ul>
-                <li>Điều kiện cam kết được công khai rõ ràng.</li>
-                <li>Tiến độ được theo dõi trong hệ thống.</li>
-                <li>Hình thức hỗ trợ bổ sung theo chính sách từng chương trình.</li>
+                <li>
+                  Tham gia tối thiểu <strong>85% buổi học Live</strong> cùng giảng viên.
+                </li>
+                <li>
+                  Hoàn thành tối thiểu <strong>80% bài tập & kiểm tra định kỳ</strong> trên nền tảng ICP.
+                </li>
+                <li>
+                  Được <strong>học bổ sung & duy trì quyền truy cập miễn phí</strong> cho đến khi đạt band cam kết.
+                </li>
               </ul>
             </div>
-            <button className="btn btn-primary" type="button" onClick={openDialog}>
-              Tìm hiểu chính sách cam kết →
-            </button>
+            <a className="btn btn-primary" href="#tu-van">
+              Xem chi tiết chính sách cam kết →
+            </a>
           </div>
         </ScaleFade>
-        <p className="foot-star" style={{ color: "#879499" }}>
-          * Áp dụng theo điều kiện và chính sách công khai của từng chương trình.
-        </p>
       </div>
     </section>
   )

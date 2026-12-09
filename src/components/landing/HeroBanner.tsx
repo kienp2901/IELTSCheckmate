@@ -3,22 +3,27 @@
 import { motion, useInView } from "framer-motion"
 import { useEffect, useRef, useState } from "react"
 import CheckmateButton from "./CheckmateButton"
-import { CountUp, FadeUp, TypeWriter, usePrefersReducedMotion } from "./motion"
+import { FadeUp, TypeWriter, usePrefersReducedMotion } from "./motion"
 
-const PAWN_HEIGHTS = ["44%", "56%", "50%", "68%", "80%", "96%"]
+const SKILLS = [
+  { label: "Listening", value: "6.5 ↗", tone: "up", width: "78%" },
+  { label: "Reading", value: "6.5 ↗", tone: "up", width: "80%" },
+  { label: "Speaking", value: "5.5 →", tone: "flat", width: "62%" },
+  { label: "Writing", value: "5.0 ↓", tone: "down", width: "52%" },
+] as const
 
 export default function HeroBanner() {
   const reduced = usePrefersReducedMotion()
-  const [line1PartDone, setLine1PartDone] = useState(reduced)
-  const [line1Done, setLine1Done] = useState(reduced)
+  const [prefixDone, setPrefixDone] = useState(reduced)
+  const [markDone, setMarkDone] = useState(reduced)
   const [boardReady, setBoardReady] = useState(reduced)
   const boardRef = useRef<HTMLDivElement | null>(null)
   const boardInView = useInView(boardRef, { once: true, amount: 0.35 })
 
   useEffect(() => {
     if (reduced) {
-      setLine1PartDone(true)
-      setLine1Done(true)
+      setPrefixDone(true)
+      setMarkDone(true)
       setBoardReady(true)
     }
   }, [reduced])
@@ -38,7 +43,7 @@ export default function HeroBanner() {
         <div>
           <FadeUp>
             <span className="eyebrow">
-              <i /> Học có người dẫn · Luyện có AI · Học theo band
+              <i /> Học có người dẫn · Luyện cùng AI
             </span>
           </FadeUp>
 
@@ -53,43 +58,49 @@ export default function HeroBanner() {
                 <span className="hero-title-typed">
                   <TypeWriter
                     as="span"
-                    text="Luyện IELTS"
+                    text="Tăng band IELTS bằng "
                     delay={280}
                     speed={36}
                     showCursor
-                    onDone={() => setLine1PartDone(true)}
+                    onDone={() => setPrefixDone(true)}
                   />
-                  <br />
-                  <TypeWriter
-                    as="span"
-                    text="có chiến lược."
-                    start={line1PartDone}
-                    speed={36}
-                    showCursor={!line1Done}
-                    onDone={() => setLine1Done(true)}
-                  />
-                  <span className="line2">
-                    {line1Done ? <TypeWriterLine2 /> : null}
-                  </span>
+                  {prefixDone ? (
+                    <span className="mark-jade">
+                      {markDone ? (
+                        "dữ liệu thật"
+                      ) : (
+                        <TypeWriter
+                          as="span"
+                          text="dữ liệu thật"
+                          speed={36}
+                          showCursor
+                          onDone={() => setMarkDone(true)}
+                        />
+                      )}
+                    </span>
+                  ) : null}
+                  {markDone ? (
+                    <TypeWriter as="span" text=", không học mò." speed={36} showCursor />
+                  ) : null}
                 </span>
               </>
             )}
           </h1>
 
-          <FadeUp delay={0.1}>
+          <FadeUp delay={0.12}>
             <p>
-              IELTS Checkmate kết hợp giảng viên, AI và dữ liệu học tập để xác định đúng điểm nghẽn, xây lộ trình
-              theo band và liên tục điều chỉnh cách học theo tiến bộ thực tế.
+              IELTS Checkmate kết hợp lớp học Live tương tác (tối đa 10 học viên) cùng nền tảng ICP & AI theo dõi sát
+              điểm nghẽn từng kỹ năng—để giảng viên điều chỉnh đúng thứ bạn cần cải thiện mỗi tuần.
             </p>
           </FadeUp>
 
           <FadeUp delay={0.18}>
             <div className="hero-actions">
               <CheckmateButton variant="primary" href="#test">
-                Làm test đầu vào miễn phí →
+                Test đầu vào miễn phí →
               </CheckmateButton>
-              <CheckmateButton variant="ghost" href="#system">
-                Khám phá IELTS Checkmate
+              <CheckmateButton variant="ghost" href="#courses">
+                Khám phá lộ trình
               </CheckmateButton>
             </div>
           </FadeUp>
@@ -97,22 +108,19 @@ export default function HeroBanner() {
           <FadeUp delay={0.26}>
             <div className="hero-strip">
               <span>
-                <i>✓</i> Test đầu vào
+                <i>✓</i> Tối đa 10 học viên / lớp
               </span>
               <span>
-                <i>✓</i> Live Class
+                <i>✓</i> Giảng viên 8.0 – 8.5 IELTS
               </span>
               <span>
-                <i>✓</i> AI Practice
-              </span>
-              <span>
-                <i>✓</i> Theo dõi tiến bộ
+                <i>✓</i> Cam kết đầu ra minh bạch
               </span>
             </div>
           </FadeUp>
         </div>
 
-        <div className="hero-visual" aria-label="Minh họa bảng theo dõi tiến bộ" ref={boardRef}>
+        <div className="hero-visual" aria-label="Minh họa hồ sơ tiến độ học viên" ref={boardRef}>
           <motion.div
             className="moveboard"
             initial={reduced ? false : { opacity: 0, y: 28, rotate: -4 }}
@@ -124,93 +132,75 @@ export default function HeroBanner() {
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="mb-top">
-              <div className="mb-brand">
-                <i /> BẢNG THEO DÕI TIẾN BỘ
+              <div className="mb-profile">
+                <div className="mb-avatar">ICP</div>
+                <div>
+                  <small>Hồ sơ tiến độ học viên · Tuần 6/10</small>
+                  <b>Lộ trình IELTS Level 6.5+</b>
+                </div>
               </div>
-              <motion.small
-                animate={
-                  reduced || !boardReady
-                    ? undefined
-                    : { opacity: [0.55, 1, 0.55] }
-                }
-                transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
-              >
-                Cập nhật hôm nay
-              </motion.small>
+              <div className="mb-goal">
+                <span>Mục tiêu</span>
+                <strong>5.0 → 6.5</strong>
+              </div>
             </div>
+
             <div className="mb-body">
-              <div className="clock">
-                <div className="clock-box">
-                  <b>
-                    <CountUp value={5.5} start={boardReady} />
-                  </b>
-                  <span>Band hiện tại</span>
-                </div>
-                <div className="clock-arrow">→</div>
-                <div className="clock-box">
-                  <b>
-                    <CountUp value={6.5} start={boardReady} duration={1100} />
-                  </b>
-                  <span>Mục tiêu</span>
-                </div>
-              </div>
-              <div className="mb-chart">
-                <div className="mb-chart-head">
-                  <b>Xu hướng tiến bộ theo tuần</b>
-                  <span>+0.4 / 6 tuần</span>
-                </div>
-                <div className="pawns">
-                  {PAWN_HEIGHTS.map((height, index) => (
-                    <motion.i
-                      key={index}
-                      initial={reduced ? false : { height: 0, opacity: 0.4 }}
-                      animate={
-                        boardReady
-                          ? {
-                              height,
-                              opacity: 1,
-                            }
-                          : { height: 0, opacity: 0.4 }
-                      }
-                      transition={{
-                        duration: 0.55,
-                        delay: reduced ? 0 : 0.2 + index * 0.08,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
               <div className="mb-skills">
-                {[
-                  { label: "Listening", value: "↗ 6.0", className: "up" },
-                  { label: "Reading", value: "↗ 6.5", className: "up" },
-                  { label: "Speaking", value: "→ 5.5", className: "" },
-                  { label: "Writing", value: "↓ 5.0", className: "down" },
-                ].map((skill, index) => (
+                {SKILLS.map((skill, index) => (
                   <motion.div
                     key={skill.label}
-                    className="sq"
+                    className={`sq tone-${skill.tone}`}
                     initial={reduced ? false : { opacity: 0, y: 12 }}
                     animate={boardReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-                    transition={{ delay: reduced ? 0 : 0.45 + index * 0.08, duration: 0.35 }}
+                    transition={{ delay: reduced ? 0 : 0.2 + index * 0.08, duration: 0.35 }}
                   >
-                    <b>{skill.label}</b>
-                    <span className={skill.className}>{skill.value}</span>
+                    <div className="sq-head">
+                      <b>{skill.label}</b>
+                      <span className={skill.tone}>{skill.value}</span>
+                    </div>
+                    <div className="sq-bar">
+                      <motion.i
+                        initial={reduced ? false : { width: 0 }}
+                        animate={boardReady ? { width: skill.width } : { width: 0 }}
+                        transition={{
+                          duration: 0.55,
+                          delay: reduced ? 0 : 0.28 + index * 0.08,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                      />
+                    </div>
                   </motion.div>
                 ))}
               </div>
-              <motion.div
-                className="mb-insight"
-                initial={reduced ? false : { opacity: 0, y: 16 }}
-                animate={boardReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-                transition={{ delay: reduced ? 0 : 0.85, duration: 0.4 }}
-              >
-                <span>♟</span>
-                <span>
-                  <strong>Điểm nghẽn:</strong> Writing · Task Response — giáo viên ưu tiên luyện tập tuần này.
-                </span>
-              </motion.div>
+
+              <div className="mb-panels">
+                <motion.div
+                  className="mb-insight"
+                  initial={reduced ? false : { opacity: 0, y: 16 }}
+                  animate={boardReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                  transition={{ delay: reduced ? 0 : 0.7, duration: 0.4 }}
+                >
+                  <div className="mb-panel-label">
+                    <i /> AI phát hiện điểm nghẽn
+                  </div>
+                  <b>Writing · Task Response</b>
+                  <p>Lập luận đoạn thân bài 2 còn thiếu ví dụ cụ thể, lặp cấu trúc câu đơn.</p>
+                </motion.div>
+
+                <motion.div
+                  className="mb-action"
+                  initial={reduced ? false : { opacity: 0, y: 16 }}
+                  animate={boardReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                  transition={{ delay: reduced ? 0 : 0.82, duration: 0.4 }}
+                >
+                  <div className="mb-panel-label">
+                    <i /> Giảng viên điều chỉnh
+                  </div>
+                  <b>Giao 2 bài Task 2 trọng tâm</b>
+                  <p>Chữa trực tiếp dàn ý trong buổi Live thứ 5 & kiểm tra lại sau 7 ngày.</p>
+                </motion.div>
+              </div>
             </div>
           </motion.div>
         </div>
@@ -222,51 +212,7 @@ export default function HeroBanner() {
 function HeroTitleFull() {
   return (
     <>
-      Luyện IELTS
-      <br />
-      có chiến lược.
-      <span className="line2">
-        Từ band hiện tại đến <span className="mark">band mục tiêu</span>.
-      </span>
-    </>
-  )
-}
-
-function TypeWriterLine2() {
-  const [prefixDone, setPrefixDone] = useState(false)
-  const [markDone, setMarkDone] = useState(false)
-
-  return (
-    <>
-      {prefixDone ? (
-        "Từ band hiện tại đến "
-      ) : (
-        <TypeWriter
-          as="span"
-          text="Từ band hiện tại đến "
-          speed={32}
-          showCursor
-          onDone={() => setPrefixDone(true)}
-        />
-      )}
-      {prefixDone ? (
-        <>
-          <span className="mark">
-            {markDone ? (
-              "band mục tiêu"
-            ) : (
-              <TypeWriter
-                as="span"
-                text="band mục tiêu"
-                speed={32}
-                showCursor
-                onDone={() => setMarkDone(true)}
-              />
-            )}
-          </span>
-          .
-        </>
-      ) : null}
+      Tăng band IELTS bằng <span className="mark-jade">dữ liệu thật</span>, không học mò.
     </>
   )
 }

@@ -3,6 +3,7 @@
 @import "./checkmate-components";
 @import "./landing-hero";
 @import "./landing-sections";
+@import "./landing-course-detail";
 @import "./landing-consult";
 
 html {
@@ -91,6 +92,11 @@ html {
     }
     .same-class {
       grid-template-columns: 1fr;
+      padding: 26px;
+      gap: 20px;
+    }
+    .same-class-students {
+      grid-template-columns: 1fr;
     }
     .footer-grid {
       grid-template-columns: 1fr 1fr;
@@ -100,6 +106,23 @@ html {
     }
     .schedule-table {
       min-width: 920px;
+    }
+    .course-groups {
+      grid-template-columns: 1fr;
+    }
+    .course-cards {
+      grid-template-columns: 1fr 1fr;
+    }
+    .course-group-top {
+      grid-template-columns: 1fr;
+    }
+    .course-grid-head {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .course-filters {
+      align-self: flex-start;
+      flex-wrap: wrap;
     }
     .course-explorer {
       display: flex;
@@ -185,14 +208,22 @@ html {
     .commitment {
       grid-template-columns: 1fr;
     }
-    .proof,
-    .feedback-grid {
+    .proof {
       grid-template-columns: repeat(2, 1fr);
+      gap: 0;
     }
     .proof-item {
       border-right: 0;
       border-bottom: 1px solid var(--line);
       padding: 12px 4px;
+    }
+    .proof-item:nth-child(5) {
+      grid-column: 1 / -1;
+      border-bottom: 0;
+    }
+    .proof-cards,
+    .feedback-grid {
+      grid-template-columns: 1fr;
     }
     .demo-grid {
       grid-template-columns: 1fr;
@@ -234,8 +265,18 @@ html {
       margin-top: 14px;
     }
     .faq,
-    .proof-stats {
+    .proof-stats,
+    .course-cards {
       grid-template-columns: 1fr;
+    }
+    .course-card-cta {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .proof-stats > div + div {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
     }
     .cmate {
       padding: 28px 20px;
@@ -260,11 +301,16 @@ html {
       height: 380px;
       min-height: 380px;
     }
-    .mb-skills {
-      grid-template-columns: repeat(2, 1fr);
+    .mb-top {
+      flex-direction: column;
+      align-items: stretch;
     }
-    .clock-box b {
-      font-size: 23px;
+    .mb-goal {
+      text-align: left;
+      width: fit-content;
+    }
+    .mb-panels {
+      grid-template-columns: 1fr;
     }
     .course-detail {
       padding: 20px;

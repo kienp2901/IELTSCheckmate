@@ -9,91 +9,84 @@ import LinkedInIcon from "@mui/icons-material/LinkedIn"
 import { FadeUp } from "./motion"
 import MsLienImage from "../../assets/Ms-Lien.jpg"
 import MrBachImage from "../../assets/Mr-Bach.jpg"
-import MsThaoImage from "../../assets/Ms-Thao.jpg"
 import MrDuyAnhImage from "../../assets/Mr-DuyAnh1.jpg"
 
-const councilMembers = [
+type CouncilMember = {
+  name: string
+  role?: string
+  score?: string
+  image: string
+  profileLink?: string
+  sections: {
+    title: string
+    items: string[]
+  }[]
+}
+
+const councilMembers: CouncilMember[] = [
   {
     name: "Cô Phạm Ngọc Liên",
+    role: "Cố vấn Học thuật",
+    score: "IELTS 8.5",
     image: MsLienImage,
     sections: [
       {
         title: "🎓 Học thuật",
         items: [
-          "👩‍🎓 Thủ khoa đầu vào ngành Ngôn ngữ Anh – ULIS; tốt nghiệp loại Giỏi",
-          "👩‍🎓 Thạc sĩ Ngôn ngữ Anh – Trường Đại học Ngoại ngữ, ĐHQGHN",
+          "Thủ khoa đầu vào ngành Ngôn ngữ Anh – ULIS; tốt nghiệp loại Giỏi",
+          "Thạc sĩ Ngôn ngữ Anh – Trường Đại học Ngoại ngữ, ĐHQGHN",
         ],
       },
       {
         title: "💼 Kinh nghiệm & Vai trò",
         items: [
-          "⭐ Cựu giảng viên Khoa Tiếng Anh – Đại học Mở Hà Nội",
-          "⭐ Phiên dịch viên cho các hội thảo của Chính phủ, NGOs và tập đoàn quốc tế (Google, FPT, …)",
-          "⭐ 10 năm kinh nghiệm giảng dạy IELTS",
-          "⭐ IELTS 8.5",
+          "Cựu giảng viên Khoa Tiếng Anh – Đại học Mở Hà Nội",
+          "Phiên dịch viên cho các hội thảo của Chính phủ, NGOs và tập đoàn quốc tế (Google, FPT, …)",
+          "10 năm kinh nghiệm giảng dạy IELTS",
         ],
       },
     ],
   },
   {
     name: "Thầy Phan Tất Bách",
+    role: "Cố vấn Học thuật & Nghiên cứu Ngôn ngữ",
+    score: "IELTS 8.5",
     image: MrBachImage,
     sections: [
       {
         title: "🎓 Học thuật & Nghiên cứu",
         items: [
-          "👩‍🎓 Nghiên cứu sinh Tiến sĩ Ngôn ngữ học Tính toán – Đại học Leuven (Học bổng Marie Skłodowska-Curie của EU)",
-          "👩‍🎓 Thủ khoa đầu ra Thạc sĩ Ngôn ngữ học – Đại học Stirling",
+          "Nghiên cứu sinh Tiến sĩ Ngôn ngữ học Tính toán – ĐH Leuven (Học bổng Marie Skłodowska-Curie của EU)",
+          "Thủ khoa đầu ra Thạc sĩ Ngôn ngữ học – Đại học Stirling",
         ],
       },
       {
         title: "💼 Kinh nghiệm & Vai trò",
-        items: ["⭐ 7 năm kinh nghiệm giảng dạy IELTS", "⭐ IELTS 8.5"],
+        items: [
+          "7 năm kinh nghiệm giảng dạy & xây dựng khung đánh giá IELTS",
+          "Chứng chỉ IELTS 8.5 Overall",
+        ],
       },
     ],
   },
-  // {
-  //   name: "Cô Vũ Phương Thảo",
-  //   image: MsThaoImage,
-  //   sections: [
-  //     {
-  //       title: "🎓 Học thuật",
-  //       items: [
-  //         "👩‍🎓 Cử nhân Sư phạm Anh – Đại học Sư phạm Hà Nội",
-  //         "👩‍🎓 Học bổng toàn phần chương trình trao đổi – Đại học Sư phạm Aichi",
-  //         "👩‍🎓 Đang theo học Thạc sĩ Applied Data Science – University of Michigan",
-  //       ],
-  //     },
-  //     {
-  //       title: "💼 Kinh nghiệm & Vai trò",
-  //       items: [
-  //         "⭐ EdTech Innovator – VinUniversity",
-  //         "⭐ 5 năm kinh nghiệm Quản lý Chất lượng học tập & Sản phẩm – Galaxy Education",
-  //         "⭐ 7+ năm làm việc trong lĩnh vực EdTech",
-  //         "⭐ IELTS 8.5",
-  //       ],
-  //     },
-  //   ],
-  //   profileLink: "https://www.linkedin.com/in/phuongthaovu1005/",
-  // },
   {
     name: "Thầy Nguyễn Duy Anh",
+    role: "Giám đốc Học thuật IELTS Checkmate",
+    score: "IELTS 8.0",
     image: MrDuyAnhImage,
     sections: [
       {
         title: "🎓 Học thuật",
         items: [
-          "👩‍🎓 Cử nhân Học viện báo chí và tuyên truyền - Khoa Quan Hệ Quốc Tế",
-          "👩‍🎓 Chứng chỉ giảng dạy TESOL",
+          "Cử nhân Học viện Báo chí & Tuyên truyền – Khoa Quan hệ Quốc tế",
+          "Chứng chỉ giảng dạy quốc tế TESOL · IELTS 8.0",
         ],
       },
       {
         title: "💼 Kinh nghiệm & Vai trò",
         items: [
-          "⭐ Giám đốc học thuật IELTS Checkmate",
-          "⭐ 4 năm kinh nghiệm giảng dạy IELTS tại các trung tâm lớn. Đã hỗ trợ 100+ học sinh đạt band 6.5+ IELTS",
-          "⭐ 5 năm kinh nghiệm Quản lý Chất lượng học tập & Sản phẩm – Galaxy Education",
-          "⭐ IELTS 8.0",
+          "5 năm Quản lý Chất lượng học tập & Sản phẩm – Galaxy Education",
+          "4 năm giảng dạy IELTS tại các trung tâm lớn, hỗ trợ 100+ học viên đạt 6.5+",
         ],
       },
     ],
@@ -149,11 +142,7 @@ export default function TeachersSection() {
         <FadeUp>
           <div className="section-head">
             <div className="kicker">Teacher-led</div>
-            <h2>
-              Công nghệ giúp giáo viên
-              <br />
-              nhìn thấy nhiều hơn.
-            </h2>
+            <h2>Công nghệ giúp giáo viên nhìn thấy nhiều hơn.</h2>
             <p>
               Đội ngũ giảng viên là người chịu trách nhiệm đọc dữ liệu, điều chỉnh ưu tiên và dẫn học viên tới band
               tiếp theo.
@@ -205,6 +194,63 @@ export default function TeachersSection() {
                 >
                   <Box
                     sx={{
+                      position: "relative",
+                      flex: { xs: "0 0 auto", md: "0 0 45%" },
+                      height: { xs: "360px", md: "100%" },
+                      minHeight: { md: 360 },
+                      overflow: "hidden",
+                      order: { xs: 0, md: 0 },
+                    }}
+                  >
+                    <Box
+                      component="img"
+                      src={member.image}
+                      alt={member.name}
+                      sx={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        objectPosition: { xs: "center center", md: "center 15%" },
+                        display: "block",
+                        filter: "brightness(0.95)",
+                      }}
+                    />
+                    <Box
+                      sx={{
+                        position: "absolute",
+                        top: 0,
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        background: {
+                          xs: "linear-gradient(to top, rgba(0,0,0,0.15) 0%, transparent 100%)",
+                          md: "linear-gradient(to left, rgba(0,0,0,0.1) 0%, transparent 20%)",
+                        },
+                      }}
+                    />
+                    {member.score ? (
+                      <Box
+                        sx={{
+                          position: "absolute",
+                          top: 16,
+                          left: 16,
+                          px: 1.5,
+                          py: 0.75,
+                          borderRadius: "999px",
+                          bgcolor: "#053f32",
+                          color: "#fff",
+                          fontSize: 12,
+                          fontWeight: 800,
+                          lineHeight: 1,
+                        }}
+                      >
+                        {member.score}
+                      </Box>
+                    ) : null}
+                  </Box>
+
+                  <Box
+                    sx={{
                       flex: { xs: "1", md: "0 0 55%" },
                       p: { xs: 2, md: 3 },
                       display: "flex",
@@ -213,22 +259,48 @@ export default function TeachersSection() {
                       justifyContent: "flex-start",
                     }}
                   >
-                    <Typography
-                      variant="h5"
-                      sx={{
-                        fontWeight: 700,
-                        fontSize: { xs: "20px", md: "22px" },
-                        color: "#111827",
-                        mb: 1,
-                        lineHeight: 1.3,
-                      }}
-                    >
-                      {member.name}
-                    </Typography>
+                    <Box sx={{ mb: 1 }}>
+                      <Typography
+                        variant="h5"
+                        sx={{
+                          fontWeight: 700,
+                          fontSize: { xs: "20px", md: "22px" },
+                          color: "#111827",
+                          lineHeight: 1.3,
+                        }}
+                      >
+                        {member.name}
+                      </Typography>
+                      {member.role ? (
+                        <Typography
+                          sx={{
+                            mt: 0.5,
+                            fontSize: { xs: "12px", md: "13px" },
+                            fontWeight: 700,
+                            color: "#046b53",
+                          }}
+                        >
+                          {member.role}
+                        </Typography>
+                      ) : null}
+                    </Box>
 
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
                       {member.sections?.map((section, sectionIdx) => (
-                        <Box key={sectionIdx} sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
+                        <Box
+                          key={sectionIdx}
+                          sx={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 0.75,
+                            ...(sectionIdx > 0
+                              ? {
+                                  pt: 1.25,
+                                  borderTop: "1px solid #E5E7EB",
+                                }
+                              : null),
+                          }}
+                        >
                           <Typography
                             sx={{
                               fontWeight: 700,
@@ -261,7 +333,7 @@ export default function TeachersSection() {
                         </Box>
                       ))}
 
-                      {member.profileLink && (
+                      {member.profileLink ? (
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 0.5 }}>
                           <LinkedInIcon sx={{ fontSize: { xs: "18px", md: "20px" }, color: "#0077B5" }} />
                           <Link
@@ -280,45 +352,8 @@ export default function TeachersSection() {
                             LinkedIn Profile
                           </Link>
                         </Box>
-                      )}
+                      ) : null}
                     </Box>
-                  </Box>
-
-                  <Box
-                    sx={{
-                      position: "relative",
-                      flex: { xs: "0 0 auto", md: "0 0 45%" },
-                      height: { xs: "360px", md: "100%" },
-                      minHeight: { md: 360 },
-                      overflow: "hidden",
-                    }}
-                  >
-                    <Box
-                      component="img"
-                      src={member.image}
-                      alt={member.name}
-                      sx={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "cover",
-                        objectPosition: { xs: "center center", md: "center 15%" },
-                        display: "block",
-                        filter: "brightness(0.95)",
-                      }}
-                    />
-                    <Box
-                      sx={{
-                        position: "absolute",
-                        top: 0,
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        background: {
-                          xs: "linear-gradient(to top, rgba(0,0,0,0.15) 0%, transparent 100%)",
-                          md: "linear-gradient(to right, rgba(0,0,0,0.1) 0%, transparent 20%)",
-                        },
-                      }}
-                    />
                   </Box>
                 </Card>
               ))}

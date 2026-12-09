@@ -17,10 +17,16 @@ export default function FinalCTASection() {
               Hãy đo nó.
             </h2>
             <p>
-              Test đầu vào miễn phí để biết bạn đang ở đâu, điểm nghẽn nằm ở đâu và chặng tiếp theo của bạn là gì.
+              Test đầu vào miễn phí để biết chính xác bạn đang ở đâu, điểm nghẽn nằm ở kỹ năng nào và chặng tiếp theo cần
+              học gì.
             </p>
+            <div className="final-cta-pills">
+              <span>✓ 20 phút làm bài</span>
+              <span>✓ Báo cáo điểm nghẽn 4 kỹ năng</span>
+              <span>✓ Hoàn toàn miễn phí</span>
+            </div>
             <button className="btn btn-primary" type="button" onClick={openDialog}>
-              Làm test đầu vào miễn phí →
+              Làm bài test đầu vào miễn phí →
             </button>
           </div>
         </ScaleFade>

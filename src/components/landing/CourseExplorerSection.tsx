@@ -1,234 +1,293 @@
-import { useRef, useState } from "react"
-import { useDialog } from "@/contexts/DialogContext"
+"use client"
+
+import { useMemo, useRef, useState } from "react"
+import { COURSES } from "@/data/courses"
 import { FadeUp, RevealItem, StaggerChildren } from "./motion"
 
-const COURSES = [
-  {
-    id: "foundation",
-    dot: "c1",
-    tabName: "Foundation",
-    tabSub: "0 → 2.5+",
-    eyebrow: "Foundation · Nền tảng",
-    title: "Xây nền tảng để bắt đầu hành trình IELTS.",
-    desc: "Dành cho học viên cần xây dựng lại nền tảng tiếng Anh và từng bước làm quen với tư duy, cấu trúc và kỹ năng IELTS.",
-    target: "Foundation / 2.5+",
-    sessionsPerWeek: 2,
-    features: [
-      { label: "✓ Adaptive Learning", text: "Nội dung học được định hướng theo năng lực và tiến độ." },
-      { label: "✓ Thư viện luyện tập", text: "Practicing for IELTS · Vocabulary · Reading Techniques & Strategies." },
-      { label: "✓ Thi thử không giới hạn", text: "Thực hành và kiểm tra thường xuyên trên hệ thống." },
-    ],
-  },
-  {
-    id: "level35",
-    dot: "c2",
-    tabName: "IELTS Level 3.5",
-    tabSub: "2.5 → 3.5",
-    eyebrow: "IELTS Level 3.5",
-    title: "Từ nền tảng lên năng lực IELTS cơ bản.",
-    desc: "Tập trung xây kỹ năng theo cấu trúc bài thi và tạo nền tảng đủ chắc để tiến tới band 3.5.",
-    target: "IELTS 3.5",
-    sessionsPerWeek: 2,
-    features: [
-      { label: "✓ Học theo kỹ năng", text: "Reading · Listening · Writing · Speaking và kiến thức nền." },
-      { label: "✓ Luyện tập trên nền tảng", text: "Bài luyện và thư viện học tập đi kèm khóa." },
-      { label: "✓ Thi thử không giới hạn", text: "Kiểm tra mức độ sẵn sàng và theo dõi tiến bộ." },
-    ],
-  },
-  {
-    id: "level45",
-    dot: "c3",
-    tabName: "IELTS Level 4.5",
-    tabSub: "3.5 → 4.5",
-    eyebrow: "IELTS Level 4.5",
-    title: "Chuẩn hóa kỹ năng để chạm band 4.5.",
-    desc: "Hệ thống hóa chiến lược làm bài, củng cố từ vựng và ngữ pháp, đồng thời tăng độ chính xác ở cả 4 kỹ năng.",
-    target: "IELTS 4.5",
-    sessionsPerWeek: 2,
-    features: [
-      { label: "✓ Adaptive Learning", text: "Ưu tiên luyện tập theo dữ liệu và điểm nghẽn." },
-      { label: "✓ Thư viện IELTS", text: "Practicing · Vocabulary · Reading Techniques & Strategies." },
-      { label: "✓ Chấm bài thực hành", text: "Hỗ trợ phản hồi và cải thiện bài làm." },
-    ],
-  },
-  {
-    id: "level55",
-    dot: "c4",
-    tabName: "IELTS Level 5.5",
-    tabSub: "4.5 → 5.5",
-    eyebrow: "IELTS Level 5.5",
-    title: "Tăng tốc từ nền tảng lên band 5.5.",
-    desc: "Tập trung vào chiến lược làm bài, độ chính xác và khả năng vận dụng ngôn ngữ để tạo bước nhảy band rõ ràng.",
-    target: "IELTS 5.5",
-    sessionsPerWeek: 3,
-    features: [
-      { label: "✓ Học theo điểm nghẽn", text: "Dữ liệu luyện tập giúp xác định kỹ năng cần ưu tiên." },
-      { label: "✓ AI Practice", text: "Luyện Speaking/Writing và nhận phản hồi trên nền tảng." },
-      { label: "✓ Thi thử không giới hạn", text: "Liên tục kiểm tra mức độ sẵn sàng cho band mục tiêu." },
-    ],
-  },
-  {
-    id: "level65",
-    dot: "c5",
-    tabName: "IELTS Level 6.5+",
-    tabSub: "5.5 → 6.5",
-    eyebrow: "IELTS Level 6.5+",
-    title: "Chinh phục band 6.5 bằng chiến lược đúng.",
-    desc: "Đi sâu vào tiêu chí chấm điểm, chiến lược xử lý bài và khả năng kiểm soát chất lượng đầu ra ở cả 4 kỹ năng.",
-    target: "IELTS 6.5+",
-    sessionsPerWeek: 3,
-    features: [
-      { label: "✓ Band-specific", text: "Nội dung tập trung vào yêu cầu của band mục tiêu." },
-      { label: "✓ Feedback chuyên sâu", text: "Phân tích lỗi và phản hồi để cải thiện chất lượng bài." },
-      { label: "✓ Thi thử không giới hạn", text: "Đo độ ổn định trước khi bước vào kỳ thi." },
-    ],
-  },
+type CourseGroup = "ielts" | "core"
+type CourseFilter = "all" | CourseGroup
+
+type CourseExplorerSectionProps = {
+  onOpenCourse?: (courseId: string) => void
+}
+
+const FILTERS: { id: CourseFilter; label: string }[] = [
+  { id: "all", label: "Tất cả khóa học" },
+  { id: "ielts", label: "Luyện thi IELTS" },
+  { id: "core", label: "Tiếng Anh nền tảng" },
 ]
 
-const MOBILE_COURSE_MQ = "(max-width: 1050px)"
+/** Pill labels matching HTML sample */
+function coursePillLabel(course: (typeof COURSES)[number]) {
+  if (course.id === "ielts-checkmate") return "★ Checkmate (5.5–6.5)"
+  if (course.id === "core-grammar") return "Core Grammar (Ngữ pháp nền tảng)"
+  if (course.id === "core-pronunciation") return "Core Pronunciation (Phát âm IPA + AI)"
+  if (course.pillLabel) return course.pillLabel
+  const band = course.bandRange.replace(/^Band\s+/i, "").replace(/\s+/g, "")
+  return `${course.shortName} (${band})`
+}
 
-export default function CourseExplorerSection() {
-  const [activeTab, setActiveTab] = useState("foundation")
-  const { openDialog } = useDialog()
-  const activeCourse = COURSES.find((c) => c.id === activeTab)!
-  const detailRef = useRef<HTMLDivElement | null>(null)
+export default function CourseExplorerSection({ onOpenCourse }: CourseExplorerSectionProps) {
+  const [filter, setFilter] = useState<CourseFilter>("all")
+  const gridRef = useRef<HTMLDivElement | null>(null)
 
-  const selectCourse = (id: string, tabEl: HTMLButtonElement) => {
-    setActiveTab(id)
-    tabEl.blur()
+  const visibleCourses = useMemo(
+    () => (filter === "all" ? COURSES : COURSES.filter((course) => course.group === filter)),
+    [filter]
+  )
 
-    const isMobile = typeof window !== "undefined" && window.matchMedia(MOBILE_COURSE_MQ).matches
-    if (!isMobile) return
+  /** Same as HTML `filterCourses(filter, scrollToGrid)` */
+  const filterCourses = (nextFilter: CourseFilter, scrollToGrid = false) => {
+    setFilter(nextFilter)
+    if (!scrollToGrid) return
+    requestAnimationFrame(() => {
+      gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+    })
+  }
 
-    tabEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" })
-
-    const detail = detailRef.current
-    if (!detail) return
-    const rect = detail.getBoundingClientRect()
-    if (rect.top > window.innerHeight * 0.55 || rect.bottom < 120) {
-      detail.scrollIntoView({ behavior: "smooth", block: "nearest" })
-    }
+  /** Same as HTML `navigateToCourse(id)` — open course detail */
+  const navigateToCourse = (courseId: string) => {
+    onOpenCourse?.(courseId)
   }
 
   return (
-    <section className="section section-mint" id="courses">
+    <section className="section section-mint course-catalog" id="courses">
       <div className="container">
         <FadeUp>
-          <div className="course-heading">
-            <div>
-              <div className="kicker">Chương trình học</div>
-              <h2>
-                Chọn đúng khóa học
-                <br />
-                <span className="mark-jade">cho band tiếp theo.</span>
-              </h2>
-              <p>
-                IELTS Checkmate thiết kế lộ trình theo từng mốc band, kết hợp lớp học live và hệ thống luyện tập trên nền
-                tảng.
-              </p>
-            </div>
-            <a href="#schedule" className="btn btn-outline">
-              Xem lịch khai giảng →
-            </a>
+          <div className="section-head">
+            <div className="kicker">Chương trình đào tạo chuẩn hóa</div>
+            <h2>
+              <span className="mark-jade">Lộ trình</span> các khóa học tại IELTS Checkmate
+            </h2>
+            <p>
+              Lựa chọn đúng chương trình phù hợp với trình độ hiện tại và mục tiêu đầu ra của bạn. Bấm vào từng khóa học
+              để xem chi tiết mục tiêu, lộ trình buổi học và lịch khai giảng.
+            </p>
           </div>
         </FadeUp>
 
-        <FadeUp delay={0.08}>
-          <div className="course-explorer">
-            <div className="course-sidebar">
-              <aside className="course-list">
-                <div className="course-list-label">IELTS Checkmate</div>
-                <div className="course-tab-scroll">
-                  <StaggerChildren className="course-tab-stack" stagger={0.06} delayChildren={0.05}>
-                    {COURSES.map((c) => (
-                      <RevealItem key={c.id}>
-                        <button
-                          type="button"
-                          className={`course-tab${activeTab === c.id ? " active" : ""}`}
-                          aria-pressed={activeTab === c.id}
-                          onClick={(event) => selectCourse(c.id, event.currentTarget)}
-                        >
-                          <span className={`course-dot ${c.dot}`} />
-                          <span>
-                            <b>{c.tabName}</b>
-                            <small>{c.tabSub}</small>
-                          </span>
-                          <span className="course-arrow">→</span>
-                        </button>
-                      </RevealItem>
-                    ))}
-                  </StaggerChildren>
-                </div>
-              </aside>
-              <div className="course-list-note">
-                <strong>Chưa biết mình phù hợp band nào?</strong>
-                <span>Làm bài test đầu vào để được tư vấn khóa học phù hợp.</span>
-                <a href="#test">Test đầu vào miễn phí →</a>
+        <StaggerChildren className="course-groups" stagger={0.08}>
+          <RevealItem className="course-group-card">
+            <div className="course-group-top">
+              <div>
+                <span className="course-group-badge jade">
+                  <i /> 5 Khóa học theo Band
+                </span>
+                <h3>Khóa học luyện thi IELTS</h3>
+                <p>
+                  Lộ trình bài bản 5 chặng từ mất gốc hoàn toàn đến chinh phục 6.5+ cả 4 kỹ năng Listening, Reading,
+                  Writing và Speaking.
+                </p>
+              </div>
+              <div className="course-group-art" aria-hidden>
+                <svg viewBox="0 0 140 120" fill="none">
+                  <rect x="6" y="78" width="22" height="32" rx="6" fill="#DCF4E8" />
+                  <rect x="33" y="64" width="22" height="46" rx="6" fill="#A7E3C6" />
+                  <rect x="60" y="48" width="22" height="62" rx="6" fill="#46C193" />
+                  <rect x="87" y="32" width="22" height="78" rx="6" fill="#0D9468" />
+                  <rect x="114" y="16" width="22" height="94" rx="6" fill="#0E412F" />
+                  <path
+                    d="M16 68L44 54L71 38L98 22L125 8"
+                    stroke="#FF5A36"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="125" cy="8" r="5" fill="#FF5A36" />
+                  <text x="125" y="34" textAnchor="middle" fill="#FFFFFF" fontSize="9" fontWeight="700">
+                    6.5+
+                  </text>
+                </svg>
               </div>
             </div>
 
-            <div className="course-detail" ref={detailRef}>
-              <article key={activeTab} className="course-panel active">
-                <div className="course-detail-top">
-                  <div>
-                    <span className="course-eyebrow">{activeCourse.eyebrow}</span>
-                    <h3>{activeCourse.title}</h3>
-                    <p>{activeCourse.desc}</p>
-                  </div>
-                  <div className="course-target">
-                    <small>Đầu ra</small>
-                    <strong>{activeCourse.target}</strong>
-                  </div>
-                </div>
-
-                <div className="course-info-grid" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
-                  <div>
-                    <span>Thời lượng</span>
-                    <b>10 tuần / khóa</b>
-                    <small>{activeCourse.sessionsPerWeek} buổi / tuần</small>
-                  </div>
-                  <div>
-                    <span>Phòng tự học</span>
-                    <b>1 năm</b>
-                    <small>Truy cập nền tảng</small>
-                  </div>
-                  <div>
-                    <span>Hình thức</span>
-                    <b>Live qua nền tảng</b>
-                    <small>Giảng viên đồng hành</small>
-                  </div>
-                </div>
-
-                <div className="course-features">
-                  {activeCourse.features.map((f, i) => (
-                    <div key={i}>
-                      <b>{f.label}</b>
-                      <span>{f.text}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="course-bottom">
-                  <div className="class-size-highlight">
-                    <span className="class-size-icon">10</span>
-                    <span>
-                      <small>QUY MÔ LỚP</small>
-                      <strong>10 học viên / lớp</strong>
-                    </span>
-                  </div>
-                  <div>
-                    <button className="btn btn-primary" type="button" onClick={openDialog}>
-                      Đăng ký khóa học →
-                    </button>
-                    <button className="btn btn-outline" type="button" onClick={openDialog}>
-                      Tư vấn khóa học
-                    </button>
-                  </div>
-                </div>
-              </article>
+            <div className="course-group-bottom">
+              <p>Chọn nhanh khóa theo Band điểm:</p>
+              <div className="course-pills">
+                {COURSES.filter((course) => course.group === "ielts").map((course) => (
+                  <button
+                    key={course.id}
+                    type="button"
+                    className={`course-pill${course.isBestSeller ? " is-featured" : ""}`}
+                    onClick={() => navigateToCourse(course.id)}
+                  >
+                    {coursePillLabel(course)}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="course-group-link jade" onClick={() => filterCourses("ielts", true)}>
+                Khám phá lộ trình IELTS →
+              </button>
             </div>
-          </div>
-        </FadeUp>
+          </RevealItem>
+
+          <RevealItem className="course-group-card">
+            <div className="course-group-top">
+              <div>
+                <span className="course-group-badge coral">
+                  <i /> 2 Khóa bổ trợ cốt lõi
+                </span>
+                <h3>Khóa học Tiếng Anh nền tảng</h3>
+                <p>
+                  Xây gốc vững chắc ngữ pháp và chuẩn hóa phát âm IPA từ đầu, tạo bệ phóng giúp học viên bứt tốc dễ dàng
+                  khi bước vào luyện thi IELTS.
+                </p>
+              </div>
+              <div className="course-group-art" aria-hidden>
+                <svg viewBox="0 0 140 120" fill="none">
+                  <rect x="12" y="18" width="68" height="84" rx="12" fill="#F0FAF5" stroke="#0D9468" strokeWidth="2" />
+                  <rect x="24" y="34" width="44" height="7" rx="3.5" fill="#0E412F" />
+                  <rect x="24" y="49" width="36" height="6" rx="3" fill="#0D9468" fillOpacity="0.5" />
+                  <rect x="24" y="62" width="40" height="6" rx="3" fill="#0D9468" fillOpacity="0.35" />
+                  <circle cx="96" cy="68" r="30" fill="#0E412F" />
+                  <text x="96" y="65" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="800">
+                    /ɪə/
+                  </text>
+                  <text x="96" y="80" textAnchor="middle" fill="#6EE7B7" fontSize="9" fontWeight="600">
+                    IPA AI
+                  </text>
+                  <circle cx="118" cy="36" r="10" fill="#FF5A36" />
+                  <path
+                    d="M114 36l3 3 5-5"
+                    stroke="#FFFFFF"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div className="course-group-bottom">
+              <p>Chọn nhanh khóa nền tảng chuyên sâu:</p>
+              <div className="course-pills">
+                {COURSES.filter((course) => course.group === "core").map((course) => (
+                  <button
+                    key={course.id}
+                    type="button"
+                    className="course-pill is-core"
+                    onClick={() => navigateToCourse(course.id)}
+                  >
+                    {coursePillLabel(course)}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="course-group-link coral" onClick={() => filterCourses("core", true)}>
+                Xem khóa nền tảng →
+              </button>
+            </div>
+          </RevealItem>
+        </StaggerChildren>
+
+        <div className="course-grid-wrap" id="course-list" ref={gridRef}>
+          <FadeUp>
+            <div className="course-grid-head">
+              <div>
+                <h3>Danh sách khóa học chi tiết</h3>
+                <p>Bấm vào thẻ khóa học bất kỳ để xem trọn bộ mục tiêu, giáo trình và học phí ưu đãi.</p>
+              </div>
+              <div className="course-filters" role="tablist" aria-label="Lọc khóa học">
+                {FILTERS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === item.id}
+                    className={`course-filter-btn${filter === item.id ? " is-active" : ""}`}
+                    onClick={() => filterCourses(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </FadeUp>
+
+          <StaggerChildren className="course-cards" stagger={0.06} delayChildren={0.04}>
+            {visibleCourses.map((course) => (
+              <RevealItem key={course.id} className="course-card-wrap">
+                <article
+                  id={`course-card-${course.id}`}
+                  className={`course-card${course.isBestSeller ? " is-best" : ""}`}
+                  role="link"
+                  tabIndex={0}
+                  onClick={() => navigateToCourse(course.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault()
+                      navigateToCourse(course.id)
+                    }
+                  }}
+                >
+                  <div className={`course-card-cover tone-${course.group}${course.isBestSeller ? " best" : ""}`}>
+                    <svg className="course-card-cover-art" viewBox="0 0 120 120" aria-hidden>
+                      <circle cx="60" cy="60" r="52" fill="currentColor" />
+                      <circle
+                        cx="60"
+                        cy="60"
+                        r="34"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="6"
+                      />
+                    </svg>
+                    <div className="course-card-cover-top">
+                      <span>{course.groupLabel}</span>
+                      {course.isBestSeller ? (
+                        <b>★ Best Seller</b>
+                      ) : (
+                        <em>{course.bandRange}</em>
+                      )}
+                    </div>
+                    <div className="course-card-cover-title">
+                      {course.isBestSeller ? (
+                        <small>
+                          {course.bandRange} • Cam kết văn bản
+                        </small>
+                      ) : null}
+                      <h4>{course.name}</h4>
+                    </div>
+                  </div>
+
+                  <div className="course-card-body">
+                    <p>{course.targetAudience}</p>
+                    <ul>
+                      {course.cardHighlights.map((item) => (
+                        <li key={item}>
+                          <span>✓</span>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="course-card-foot">
+                    <div className="course-card-meta">
+                      <span>{course.duration}</span>
+                      <span>{course.classSize}</span>
+                    </div>
+                    <div className="course-card-cta">
+                      <div>
+                        <s>{course.originalPrice}</s>
+                        <strong>{course.promoPrice}</strong>
+                      </div>
+                      <button
+                        type="button"
+                        className={`btn ${course.isBestSeller ? "btn-primary" : "btn-teal"}`}
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          navigateToCourse(course.id)
+                        }}
+                      >
+                        Xem chi tiết khóa học →
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              </RevealItem>
+            ))}
+          </StaggerChildren>
+        </div>
       </div>
     </section>
   )
