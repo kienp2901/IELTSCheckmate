@@ -2,6 +2,7 @@
 
 import { motion, useInView } from "framer-motion"
 import { useRef, useState } from "react"
+import { useContentSection } from "@/content"
 import CheckmateButton from "./CheckmateButton"
 import SectionContainer from "./SectionContainer"
 import SectionHead from "./SectionHead"
@@ -9,132 +10,36 @@ import { FadeUp, usePrefersReducedMotion } from "./motion"
 
 type SkillKey = "writing" | "speaking" | "listening" | "reading"
 
-type SkillInfo = {
-  label: string
-  score: string
-  tone: "up" | "flat" | "down"
-  week: string
-  focus: string
-  target: string
-  progress: number
-  bottlenecks: string[]
-  actions: string[]
-  task: string
-}
-
-const SKILLS: Record<SkillKey, SkillInfo> = {
-  writing: {
-    label: "Writing",
-    score: "5.0 ↓",
-    tone: "down",
-    week: "Dữ liệu tuần 5",
-    focus: "Writing · Task Response",
-    target: "5.0 → 6.0",
-    progress: 62,
-    bottlenecks: [
-      "Task Response: Ý tưởng chưa phát triển đủ sâu",
-      "Lỗi lặp lại trong cấu trúc câu đơn & liên từ",
-      "Thiếu ví dụ cụ thể cho luận điểm đoạn thân bài 2",
-    ],
-    actions: [
-      "Tăng cường 2 bài Writing Task 2 trọng tâm theo dạng Opinion",
-      "Chữa trực tiếp khung lập luận (outline) ngay trong buổi Live",
-      "Bổ sung feedback chi tiết theo từng lỗi ngữ pháp lặp lại",
-      "Kiểm tra lại tiến độ viết sau 7 ngày trên hệ thống",
-    ],
-    task: "AI Writing Feedback · 2 bài Task 2",
-  },
-  speaking: {
-    label: "Speaking",
-    score: "5.5 →",
-    tone: "flat",
-    week: "Dữ liệu tuần 5",
-    focus: "Speaking · Fluency & Coherence",
-    target: "5.5 → 6.5",
-    progress: 70,
-    bottlenecks: [
-      "Ngập ngừng (hesitation) nhiều ở Part 2 sau giây thứ 45",
-      "Phát âm thiếu âm cuối (ending sounds) ở các từ học thuật",
-      "Từ nối câu còn đơn giản, chưa mở rộng được câu trả lời Part 3",
-    ],
-    actions: [
-      "Luyện cấu trúc mở rộng ý 3 bước cho Speaking Part 2 & 3",
-      "Giảng viên sửa trực tiếp ngữ điệu & nhấn âm trong lớp Live",
-      "Giao luyện nói mỗi ngày 10 phút theo chủ đề sát đề thi thật",
-      "Chấm lại điểm trôi chảy & phát âm vào cuối tuần",
-    ],
-    task: "Topic Talk AI · 3 chủ đề Part 2",
-  },
-  listening: {
-    label: "Listening",
-    score: "6.0 ↗",
-    tone: "up",
-    week: "Dữ liệu tuần 5",
-    focus: "Listening · Section 3 & 4",
-    target: "6.0 → 7.0",
-    progress: 78,
-    bottlenecks: [
-      "Dễ mất tập trung khi gặp thông tin gây nhiễu (distractors)",
-      "Tốc độ nhận diện paraphrase ở dạng Multiple Choice còn chậm",
-      "Sai chính tả số ít/số nhiều ở câu điền từ Section 4",
-    ],
-    actions: [
-      "Rèn kỹ thuật gạch từ khóa & dự đoán loại từ trước khi nghe",
-      "Phân tích bẫy distractors điển hình trong buổi Live",
-      "Luyện nghe chép chính tả đoạn ngắn cho các từ học thuật",
-      "Làm 1 bài Mini Mock Test Section 3–4 có tính giờ",
-    ],
-    task: "Virtual Test Room · Listening Drill",
-  },
-  reading: {
-    label: "Reading",
-    score: "6.5 ↗",
-    tone: "up",
-    week: "Dữ liệu tuần 5",
-    focus: "Reading · True / False / Not Given",
-    target: "6.5 → 7.5",
-    progress: 84,
-    bottlenecks: [
-      "Phân vân giữa False và Not Given do suy diễn ngoài bài đọc",
-      "Tốn quá 22 phút cho Passage 3 khiến thiếu giờ soát bài",
-      "Chưa nhận diện nhanh từ đồng nghĩa học thuật",
-    ],
-    actions: [
-      "Áp dụng quy trình đối chiếu mệnh đề chính xác 3 bước",
-      "Luyện chiến thuật phân bổ thời gian 15–20–25 phút",
-      "Tổng hợp bộ từ đồng nghĩa (synonym bank) theo chủ đề yếu",
-      "Thi thử full Reading 60 phút trên phòng thi ảo",
-    ],
-    task: "Virtual Test Room · Full Reading",
-  },
-}
-
 const SKILL_ORDER: SkillKey[] = ["writing", "speaking", "listening", "reading"]
 
 export default function AIDemoSection() {
+  const content = useContentSection("aidemo")
+  const descriptionStrongIndex = content.description.indexOf("Bấm chọn")
   const reduced = usePrefersReducedMotion()
   const ref = useRef<HTMLDivElement | null>(null)
   const inView = useInView(ref, { once: true, amount: 0.25 })
   const [activeSkill, setActiveSkill] = useState<SkillKey>("writing")
-  const active = SKILLS[activeSkill]
+  const active = content.skills[activeSkill]
 
   return (
     <SectionContainer mint id="ai-demo">
       <FadeUp>
         <SectionHead
-          kicker="IELTS Checkmate in action"
+          kicker={content.kicker}
           title={
             <>
-              AI nhìn thấy gì.
+              {content.title_line1}
               <br />
-              <span className="mark-coral">Giảng viên làm gì.</span>
+              <span className="mark-coral">{content.title_mark}</span>
             </>
           }
           description={
-            <>
-              AI cung cấp dữ liệu và phản hồi tức thì. Giảng viên vẫn là người quyết định cách dạy.{" "}
-              <strong>Bấm chọn từng kỹ năng bên dưới để xem cách hệ thống phối hợp:</strong>
-            </>
+            descriptionStrongIndex >= 0 ? (
+              <>
+                {content.description.slice(0, descriptionStrongIndex)}
+                <strong>{content.description.slice(descriptionStrongIndex)}</strong>
+              </>
+            ) : content.description
           }
         />
       </FadeUp>
@@ -147,13 +52,13 @@ export default function AIDemoSection() {
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="demo-panel-head">
-            <h3>Xu hướng kỹ năng</h3>
-            <span className="demo-hint">Chọn kỹ năng</span>
+            <h3>{content.panel_skills_title}</h3>
+            <span className="demo-hint">{content.panel_skills_hint}</span>
           </div>
 
-          <div className="skill-selector" role="tablist" aria-label="Chọn kỹ năng">
+          <div className="skill-selector" role="tablist" aria-label={content.panel_skills_hint}>
             {SKILL_ORDER.map((key) => {
-              const skill = SKILLS[key]
+              const skill = content.skills[key]
               const isActive = activeSkill === key
               return (
                 <button
@@ -172,7 +77,7 @@ export default function AIDemoSection() {
           </div>
 
           <div className="adjust" key={`bottleneck-${activeSkill}`}>
-            <b>Điểm nghẽn được phát hiện</b>
+            <b>{content.panel_bottleneck_title}</b>
             <ul>
               {active.bottlenecks.map((item) => (
                 <li key={item}>{item}</li>
@@ -189,8 +94,8 @@ export default function AIDemoSection() {
         >
           <div className="demo-teacher-top">
             <div>
-              <h3>Giảng viên điều chỉnh</h3>
-              <p>Kế hoạch can thiệp cá nhân hóa dựa trên dữ liệu luyện tập</p>
+              <h3>{content.panel_teacher_title}</h3>
+              <p>{content.panel_teacher_sub}</p>
             </div>
             <span className="badge live">{active.week}</span>
           </div>
@@ -210,7 +115,7 @@ export default function AIDemoSection() {
             </div>
           </div>
 
-          <p className="demo-actions-label">Hành động của giảng viên trong tuần</p>
+          <p className="demo-actions-label">{content.panel_actions_label}</p>
           <ul className="demo-actions" key={`actions-${activeSkill}`}>
             {active.actions.map((item) => (
               <li key={item}>
@@ -221,14 +126,14 @@ export default function AIDemoSection() {
           </ul>
 
           <div className="demo-task">
-            <span>Nhiệm vụ giao trên nền tảng ICP:</span>
+            <span>{content.panel_task_label}</span>
             <b key={`task-${activeSkill}`}>{active.task}</b>
           </div>
 
           <div className="demo-footer">
-            <span>Toàn bộ tiến độ được lưu tự động và theo dõi sát sao.</span>
-            <CheckmateButton variant="primary" href="#tu-van" className="demo-cta-btn">
-              Trải nghiệm nền tảng học tập →
+            <span>{content.panel_footer}</span>
+            <CheckmateButton variant="primary" href={content.cta_href} className="demo-cta-btn">
+              {content.cta_label}
             </CheckmateButton>
           </div>
         </motion.div>

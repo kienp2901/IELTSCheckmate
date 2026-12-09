@@ -1,43 +1,36 @@
+import { useContentSection } from "@/content"
 import SectionContainer from "./SectionContainer"
 import SectionHead from "./SectionHead"
 import { FadeUp, RevealItem, StaggerChildren } from "./motion"
 
 export default function PositioningSection() {
+  const content = useContentSection("positioning")
+
   return (
     <SectionContainer mint>
       <FadeUp>
         <SectionHead
-          kicker="Why IELTS Checkmate"
+          kicker={content.kicker}
           title={
             <>
-              Một hệ thống học IELTS,
+              {content.title_line1}
               <br />
-              không chỉ một khóa học.
+              {content.title_line2}
             </>
           }
-          description="Teacher-led × AI-informed × Band-specific — con người dẫn đường, công nghệ giúp việc theo sát chính xác hơn."
+          description={content.description}
         />
       </FadeUp>
 
       <StaggerChildren className="position-grid" stagger={0.1}>
-        <RevealItem className="position-card">
-          <div className="position-badge t">T</div>
-          <h3>Teacher-led</h3>
-          <strong>Giảng viên là người ra quyết định.</strong>
-          <p>Đọc dữ liệu, xác định điểm nghẽn và điều chỉnh ưu tiên học tập cho từng học viên.</p>
-        </RevealItem>
-        <RevealItem className="position-card">
-          <div className="position-badge ai">AI</div>
-          <h3>AI-informed</h3>
-          <strong>AI biến mỗi lần luyện tập thành dữ liệu.</strong>
-          <p>AI hỗ trợ Speaking/Writing, ghi nhận bài tập và phát hiện lỗi, xu hướng lặp lại.</p>
-        </RevealItem>
-        <RevealItem className="position-card">
-          <div className="position-badge b">B</div>
-          <h3>Band-specific</h3>
-          <strong>Mỗi chặng học có một mục tiêu rõ ràng.</strong>
-          <p>Không học IELTS chung chung. Bạn học những gì cần thiết để tiến tới band tiếp theo.</p>
-        </RevealItem>
+        {content.cards.map((card) => (
+          <RevealItem className="position-card" key={card.title}>
+            <div className={`position-badge ${card.tone}`}>{card.badge}</div>
+            <h3>{card.title}</h3>
+            <strong>{card.strong}</strong>
+            <p>{card.body}</p>
+          </RevealItem>
+        ))}
       </StaggerChildren>
     </SectionContainer>
   )

@@ -1,12 +1,7 @@
 "use client"
 
 import React, { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import {
-  COURSE_FAQS,
-  COURSES,
-  getCourseById,
-  getRelatedCourses,
-} from "@/data/courses"
+import { useContentSection, useCourseById, useCourses } from "@/content"
 import { api } from "@/api/api"
 import { useDialog } from "@/contexts/DialogContext"
 
@@ -21,23 +16,6 @@ type ToastItem = {
   message: string
   type: "success" | "error"
 }
-
-const ANCHORS = [
-  { id: "detail-audience", label: "Đối tượng" },
-  { id: "detail-outcomes", label: "Mục tiêu đầu ra" },
-  { id: "detail-curriculum", label: "Lộ trình học" },
-  { id: "detail-benefits", label: "Quyền lợi & ICP" },
-  { id: "detail-schedule", label: "Lịch khai giảng" },
-  { id: "detail-tuition", label: "Học phí" },
-  { id: "detail-faq", label: "FAQ" },
-] as const
-
-const CORE_BENEFITS = [
-  "Cam kết đầu ra chuẩn xác",
-  "Học trực tiếp cùng GV 8.0+ IELTS",
-  "Miễn phí tài khoản ICP AI Speaking/Writing",
-  "Học lại miễn phí nếu chưa đạt đầu ra",
-]
 
 const SKILL_STYLES: Record<string, string> = {
   emerald: "tone-emerald",
@@ -80,10 +58,12 @@ function SectionIcon({ d }: { d: string }) {
 }
 
 export default function CourseDetailView({ courseId, onBack, onOpenCourse }: CourseDetailViewProps) {
-  const course = getCourseById(courseId)
+  const courses = useCourses()
+  const course = useCourseById(courseId)
+  const detailContent = useContentSection("course_detail")
   const { openDialog } = useDialog()
   const [openModule, setOpenModule] = useState(0)
-  const [activeAnchor, setActiveAnchor] = useState<(typeof ANCHORS)[number]["id"]>(ANCHORS[0].id)
+  const [activeAnchor, setActiveAnchor] = useState(detailContent.anchors[0]?.id || "")
   const [openFaq, setOpenFaq] = useState(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [sidebarSubmitting, setSidebarSubmitting] = useState(false)
@@ -94,11 +74,16 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const toastIdRef = useRef(0)
 
-  const related = useMemo(() => (course ? getRelatedCourses(course) : []), [course])
+  const related = useMemo(() => {
+    if (!course) return []
+    const next = courses.find((item) => item.id === course.nextCourseId)
+    const rest = courses.filter((item) => item.id !== course.id && item.id !== next?.id)
+    return [next, ...rest].filter((item) => item != null).slice(0, 3)
+  }, [course, courses])
   const nextCourse = useMemo(() => {
     if (!course) return undefined
-    return getCourseById(course.nextCourseId) || related[0]
-  }, [course, related])
+    return courses.find((item) => item.id === course.nextCourseId) || related[0]
+  }, [course, courses, related])
 
   const dismissToast = useCallback((id: number) => {
     setToasts((prev) => prev.filter((toast) => toast.id !== id))
@@ -115,7 +100,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
 
   useEffect(() => {
     setOpenModule(0)
-    setActiveAnchor(ANCHORS[0].id)
+    setActiveAnchor(detailContent.anchors[0]?.id || "")
     setOpenFaq(0)
     setSubmitted(false)
     setSidebarSubmitted(false)
@@ -128,7 +113,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
     })
     setSidebarForm({ name: "", phone: "", note: "" })
     window.scrollTo({ top: 0, behavior: "smooth" })
-  }, [courseId, course])
+  }, [courseId, course, detailContent.anchors])
 
   if (!course) {
     return (
@@ -144,8 +129,8 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
   }
 
   const scrollToSection = (id: string) => {
-    if (ANCHORS.some((anchor) => anchor.id === id)) {
-      setActiveAnchor(id as (typeof ANCHORS)[number]["id"])
+    if (detailContent.anchors.some((anchor) => anchor.id === id)) {
+      setActiveAnchor(id)
     }
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
   }
@@ -273,7 +258,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
               </div>
 
               <div className="cd-pills">
-                {COURSES.map((item) => (
+                {courses.map((item) => (
                   <button
                     key={item.id}
                     type="button"
@@ -286,7 +271,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
               </div>
 
               <div className="cd-core-benefits">
-                {CORE_BENEFITS.map((item) => (
+                {detailContent.core_benefits.map((item) => (
                   <div key={item}>
                     <span>✓</span>
                     <em>{item}</em>
@@ -365,7 +350,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
       <div className="cd-anchors">
         <div className="cd-shell">
           <div className="cd-anchors-row no-scrollbar">
-            {ANCHORS.map((anchor) => (
+            {detailContent.anchors.map((anchor) => (
               <button
                 key={anchor.id}
                 type="button"
@@ -788,7 +773,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
             <section id="detail-faq" className="cd-section">
               <h2 className="cd-faq-title">Câu hỏi thường gặp</h2>
               <div className="cd-faqs">
-                {COURSE_FAQS.map((faq, index) => {
+                {detailContent.faqs.map((faq, index) => {
                   const open = openFaq === index
                   return (
                     <div key={faq.q} className="cd-faq">
@@ -896,7 +881,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
               <h2>Các khóa học liên quan & Chặng tiếp theo</h2>
             </div>
             <button type="button" onClick={onBack}>
-              Xem tất cả 7 khóa →
+              Xem tất cả {courses.length} khóa →
             </button>
           </div>
           <div className="cd-related-grid">

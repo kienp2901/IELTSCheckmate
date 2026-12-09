@@ -1,32 +1,16 @@
 import { AnimatePresence, motion } from "framer-motion"
 import { useState } from "react"
+import { useContentSection } from "@/content"
 import { useDialog } from "@/contexts/DialogContext"
 import { FadeUp, usePrefersReducedMotion } from "./motion"
 
-const FILTERS = [
-  { label: "Tất cả", value: "all" },
-  { label: "Band 2.5", value: "2.5" },
-  { label: "Band 3.5", value: "3.5" },
-  { label: "Band 4.5", value: "4.5" },
-  { label: "Band 5.5", value: "5.5" },
-  { label: "Band 6.5+", value: "6.5+" },
-  { label: "Học Online", value: "online" },
-]
-
-const SCHEDULE_DATA = [
-  { level: "2.5", format: "online", name: "Foundation", date: "24/11/2026", days: "Thứ 3,7", sessionsPerWeek: 2, time: "20:00 - 22:00", size: "10" },
-  { level: "3.5", format: "online", name: "IELTS Level 3.5", date: "5/12/2026", days: "Thứ 4,6", sessionsPerWeek: 2, time: "20:00 - 22:00", size: "10" },
-  { level: "4.5", format: "online", name: "IELTS Level 4.5", date: "23/11/2026", days: "Thứ 3,5", sessionsPerWeek: 2, time: "19:30 - 21:30", size: "10" },
-  { level: "5.5", format: "online", name: "IELTS Level 5.5", date: "8/12/2026", days: "Thứ 3,5,7", sessionsPerWeek: 3, time: "19:30 - 21:30", size: "10" },
-  { level: "6.5+", format: "online", name: "IELTS Level 6.5+", date: "4/11/2025", days: "Thứ 2,4,6", sessionsPerWeek: 3, time: "20:00 - 22:00", size: "10" },
-]
-
 export default function ScheduleSection() {
+  const content = useContentSection("schedule")
   const [activeFilter, setActiveFilter] = useState("all")
   const { openDialog } = useDialog()
   const reduced = usePrefersReducedMotion()
 
-  const filteredRows = SCHEDULE_DATA.filter((row) => {
+  const filteredRows = content.rows.filter((row) => {
     if (activeFilter === "all") return true
     if (activeFilter === "online") return row.format === "online"
     return row.level === activeFilter
@@ -38,9 +22,9 @@ export default function ScheduleSection() {
         <FadeUp>
           <div className="schedule-head-row">
             <div>
-              <div className="kicker">Live class</div>
-              <h2>Lịch khai giảng sắp tới</h2>
-              <p>Chọn theo trình độ và lịch phù hợp. Tất cả lớp đều học live qua nền tảng IELTS Checkmate.</p>
+              <div className="kicker">{content.kicker}</div>
+              <h2>{content.title}</h2>
+              <p>{content.description}</p>
             </div>
           </div>
         </FadeUp>
@@ -48,7 +32,7 @@ export default function ScheduleSection() {
         <FadeUp delay={0.08}>
           <div className="schedule-wrap">
             <div className="schedule-toolbar">
-              {FILTERS.map((f) => (
+              {content.filters.map((f) => (
                 <button
                   key={f.value}
                   className={`filter${activeFilter === f.value ? " active" : ""}`}

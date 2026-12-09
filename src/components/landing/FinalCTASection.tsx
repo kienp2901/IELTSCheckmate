@@ -1,7 +1,9 @@
+import { useContentSection } from "@/content"
 import { useDialog } from "@/contexts/DialogContext"
 import { ScaleFade } from "./motion"
 
 export default function FinalCTASection() {
+  const content = useContentSection("final_cta")
   const { openDialog } = useDialog()
 
   return (
@@ -10,23 +12,18 @@ export default function FinalCTASection() {
         <ScaleFade>
           <div className="final-cta">
             <div className="checker-fade" />
-            <div className="kicker">Bắt đầu từ trình độ của bạn</div>
+            <div className="kicker">{content.kicker}</div>
             <h2>
-              Đừng đoán band của bạn.
+              {content.title_line1}
               <br />
-              Hãy đo nó.
+              {content.title_line2}
             </h2>
-            <p>
-              Test đầu vào miễn phí để biết chính xác bạn đang ở đâu, điểm nghẽn nằm ở kỹ năng nào và chặng tiếp theo cần
-              học gì.
-            </p>
+            <p>{content.description}</p>
             <div className="final-cta-pills">
-              <span>✓ 20 phút làm bài</span>
-              <span>✓ Báo cáo điểm nghẽn 4 kỹ năng</span>
-              <span>✓ Hoàn toàn miễn phí</span>
+              {content.pills.map((pill) => <span key={pill}>{pill}</span>)}
             </div>
             <button className="btn btn-primary" type="button" onClick={openDialog}>
-              Làm bài test đầu vào miễn phí →
+              {content.cta_label}
             </button>
           </div>
         </ScaleFade>

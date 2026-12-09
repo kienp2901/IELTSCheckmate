@@ -1,5 +1,6 @@
 import iconZalo from "../../assets/icon-zalo.png";
 import messenger from "../../assets/messenger.png";
+import { useContentSection } from "@/content";
 import "./ChatButtons.css";
 
 // Danh sách các route được phép hiển thị ChatButtons
@@ -42,6 +43,7 @@ const isRouteAllowed = (pathname: string): boolean => {
 };
 
 const ChatButtons = () => {
+  const content = useContentSection("footer");
   // Mặc định hiển thị trên tất cả pages của plugin
   // Nếu muốn ẩn ở một số route cụ thể, uncomment code bên dưới và chỉnh sửa ALLOWED_ROUTES
   // const location = useLocation();
@@ -53,14 +55,14 @@ const ChatButtons = () => {
   //   return null;
   // }
 
-  const zaloUrl = "https://zalo.me/562435418985235142";
-  const messengerUrl = "https://m.me/110441372084396";
+  const zaloUrl = content.zalo_url;
+  const messengerUrl = content.messenger_url;
 
   return (
     <div className="chat-buttons-container">
       {/* Text bubble phía trên */}
       <div className="chat-bubble-text">
-        Nhận tư vấn ngay 👋
+        {content.chat_bubble}
       </div>
 
       {/* Buttons */}

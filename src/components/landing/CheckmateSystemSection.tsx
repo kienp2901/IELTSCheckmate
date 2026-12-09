@@ -1,7 +1,11 @@
+import { useContentSection } from "@/content"
 import SectionContainer from "./SectionContainer"
 import { FadeUp, RevealItem, StaggerChildren } from "./motion"
 
 export default function CheckmateSystemSection() {
+  const content = useContentSection("system")
+  const footerBoldIndex = content.footer.indexOf("CHECK +")
+
   return (
     <SectionContainer id="system">
       <div className="cmate">
@@ -9,47 +13,33 @@ export default function CheckmateSystemSection() {
         <FadeUp>
           <div className="cmate-head">
             <div className="kicker" style={{ color: "var(--sun)" }}>
-              IELTS Checkmate Learning System
+              {content.kicker}
             </div>
             <h2>
-              Học tập tạo dữ liệu.
+              {content.title_line1}
               <br />
-              Dữ liệu thay đổi cách bạn được học.
+              {content.title_line2}
             </h2>
-            <p>IELTS Checkmate là cơ chế vận hành biến dữ liệu học tập thành quyết định dạy học cá nhân hóa.</p>
+            <p>{content.description}</p>
           </div>
         </FadeUp>
         <StaggerChildren className="spell" stagger={0.1} delayChildren={0.12}>
-          <RevealItem className="spell-sq">
-            <div className="letter">C</div>
-            <b>Check</b>
-            <span>Test đầu vào và đánh giá từng kỹ năng.</span>
-          </RevealItem>
-          <RevealItem className="spell-sq">
-            <div className="letter">M</div>
-            <b>Map</b>
-            <span>Tạo lộ trình ban đầu theo band và mục tiêu.</span>
-          </RevealItem>
-          <RevealItem className="spell-sq">
-            <div className="letter">A</div>
-            <b>AI Practice</b>
-            <span>AI hỗ trợ luyện và phản hồi Speaking/Writing.</span>
-          </RevealItem>
-          <RevealItem className="spell-sq">
-            <div className="letter">T</div>
-            <b>Track & Teach</b>
-            <span>Theo dõi xu hướng để giáo viên điều chỉnh.</span>
-          </RevealItem>
-          <RevealItem className="spell-sq">
-            <div className="letter">E</div>
-            <b>Evaluate & Evolve</b>
-            <span>Kiểm tra định kỳ và cập nhật chặng tiếp theo.</span>
-          </RevealItem>
+          {content.steps.map((step) => (
+            <RevealItem className="spell-sq" key={step.letter}>
+              <div className="letter">{step.letter}</div>
+              <b>{step.title}</b>
+              <span>{step.body}</span>
+            </RevealItem>
+          ))}
         </StaggerChildren>
         <FadeUp delay={0.2}>
           <div className="spell-word">
-            Check → Map → AI Practice → Track & Teach → Evaluate. Ghép các bước lại, bạn được{" "}
-            <b>CHECK + M·A·T·E = CHECKMATE.</b>
+            {footerBoldIndex >= 0 ? (
+              <>
+                {content.footer.slice(0, footerBoldIndex)}
+                <b>{content.footer.slice(footerBoldIndex)}</b>
+              </>
+            ) : content.footer}
           </div>
         </FadeUp>
       </div>

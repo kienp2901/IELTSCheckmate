@@ -1,7 +1,8 @@
 "use client"
 
 import { useMemo, useRef, useState } from "react"
-import { COURSES } from "@/data/courses"
+import { useContentSection, useCourses } from "@/content"
+import type { Course } from "@/data/courses"
 import { FadeUp, RevealItem, StaggerChildren } from "./motion"
 
 type CourseGroup = "ielts" | "core"
@@ -18,7 +19,7 @@ const FILTERS: { id: CourseFilter; label: string }[] = [
 ]
 
 /** Pill labels matching HTML sample */
-function coursePillLabel(course: (typeof COURSES)[number]) {
+function coursePillLabel(course: Course) {
   if (course.id === "ielts-checkmate") return "★ Checkmate (5.5–6.5)"
   if (course.id === "core-grammar") return "Core Grammar (Ngữ pháp nền tảng)"
   if (course.id === "core-pronunciation") return "Core Pronunciation (Phát âm IPA + AI)"
@@ -28,12 +29,14 @@ function coursePillLabel(course: (typeof COURSES)[number]) {
 }
 
 export default function CourseExplorerSection({ onOpenCourse }: CourseExplorerSectionProps) {
+  const courses = useCourses()
+  const content = useContentSection("courses_ui")
   const [filter, setFilter] = useState<CourseFilter>("all")
   const gridRef = useRef<HTMLDivElement | null>(null)
 
   const visibleCourses = useMemo(
-    () => (filter === "all" ? COURSES : COURSES.filter((course) => course.group === filter)),
-    [filter]
+    () => (filter === "all" ? courses : courses.filter((course) => course.group === filter)),
+    [courses, filter]
   )
 
   /** Same as HTML `filterCourses(filter, scrollToGrid)` */
@@ -55,14 +58,9 @@ export default function CourseExplorerSection({ onOpenCourse }: CourseExplorerSe
       <div className="container">
         <FadeUp>
           <div className="section-head">
-            <div className="kicker">Chương trình đào tạo chuẩn hóa</div>
-            <h2>
-              <span className="mark-jade">Lộ trình</span> các khóa học tại IELTS Checkmate
-            </h2>
-            <p>
-              Lựa chọn đúng chương trình phù hợp với trình độ hiện tại và mục tiêu đầu ra của bạn. Bấm vào từng khóa học
-              để xem chi tiết mục tiêu, lộ trình buổi học và lịch khai giảng.
-            </p>
+            <div className="kicker">{content.kicker}</div>
+            <h2>{content.title}</h2>
+            <p>{content.description}</p>
           </div>
         </FadeUp>
 
@@ -71,7 +69,7 @@ export default function CourseExplorerSection({ onOpenCourse }: CourseExplorerSe
             <div className="course-group-top">
               <div>
                 <span className="course-group-badge jade">
-                  <i /> 5 Khóa học theo Band
+                  <i /> {courses.filter((course) => course.group === "ielts").length} Khóa học theo Band
                 </span>
                 <h3>Khóa học luyện thi IELTS</h3>
                 <p>
@@ -104,7 +102,7 @@ export default function CourseExplorerSection({ onOpenCourse }: CourseExplorerSe
             <div className="course-group-bottom">
               <p>Chọn nhanh khóa theo Band điểm:</p>
               <div className="course-pills">
-                {COURSES.filter((course) => course.group === "ielts").map((course) => (
+                {courses.filter((course) => course.group === "ielts").map((course) => (
                   <button
                     key={course.id}
                     type="button"
@@ -125,7 +123,7 @@ export default function CourseExplorerSection({ onOpenCourse }: CourseExplorerSe
             <div className="course-group-top">
               <div>
                 <span className="course-group-badge coral">
-                  <i /> 2 Khóa bổ trợ cốt lõi
+                  <i /> {courses.filter((course) => course.group === "core").length} Khóa bổ trợ cốt lõi
                 </span>
                 <h3>Khóa học Tiếng Anh nền tảng</h3>
                 <p>
@@ -161,7 +159,7 @@ export default function CourseExplorerSection({ onOpenCourse }: CourseExplorerSe
             <div className="course-group-bottom">
               <p>Chọn nhanh khóa nền tảng chuyên sâu:</p>
               <div className="course-pills">
-                {COURSES.filter((course) => course.group === "core").map((course) => (
+                {courses.filter((course) => course.group === "core").map((course) => (
                   <button
                     key={course.id}
                     type="button"

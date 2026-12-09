@@ -1,31 +1,7 @@
 import { useState } from "react"
 import { api } from "@/api/api"
+import { useContentSection } from "@/content"
 import { FadeUp, RevealItem, StaggerChildren } from "./motion"
-
-const CURRENT_BAND_OPTIONS = [
-  { value: "Chưa rõ", label: "Chưa rõ / Mất gốc" },
-  { value: "2.5 - 3.5", label: "Khoảng 2.5 – 3.5" },
-  { value: "4.0 - 4.5", label: "Khoảng 4.0 – 4.5" },
-  { value: "5.0 - 5.5", label: "Khoảng 5.0 – 5.5" },
-  { value: "6.0+", label: "Từ 6.0 trở lên" },
-]
-
-const TARGET_OPTIONS = [
-  { value: "Foundation / 2.5+", label: "Xây nền Foundation (2.5+)" },
-  { value: "3.5", label: "IELTS 3.5" },
-  { value: "4.5", label: "IELTS 4.5" },
-  { value: "5.5", label: "IELTS 5.5" },
-  { value: "6.5+", label: "IELTS 6.5+" },
-  { value: "7.0+", label: "IELTS 7.0+" },
-]
-
-const PAIN_OPTIONS = [
-  "Mất gốc / Nền yếu",
-  "Kẹt Writing & Speaking",
-  "Cần thi gấp 3–6 tháng",
-  "Chưa biết band hiện tại",
-  "Người đi làm ít thời gian",
-]
 
 const TAG_CURRENT = "Band hiện tại"
 const TAG_TARGET = "Band mục tiêu"
@@ -82,12 +58,17 @@ function buildInitialNote(currentBand: string, target: string, pains: string[] =
 }
 
 export default function ContactSection() {
+  const content = useContentSection("contact")
+  const defaultCurrentBand = content.current_band_opts[0]?.value || ""
+  const defaultTarget = content.target_opts.find((option) => option.value === "6.5+")?.value
+    || content.target_opts[0]?.value
+    || ""
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
-    currentBand: "Chưa rõ",
-    target: "6.5+",
-    note: buildInitialNote("Chưa rõ", "6.5+"),
+    currentBand: defaultCurrentBand,
+    target: defaultTarget,
+    note: buildInitialNote(defaultCurrentBand, defaultTarget),
   })
   const [selectedPains, setSelectedPains] = useState<string[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -111,9 +92,9 @@ export default function ContactSection() {
       setFormData({
         name: "",
         phone: "",
-        currentBand: "Chưa rõ",
-        target: "6.5+",
-        note: buildInitialNote("Chưa rõ", "6.5+"),
+        currentBand: defaultCurrentBand,
+        target: defaultTarget,
+        note: buildInitialNote(defaultCurrentBand, defaultTarget),
       })
 
       setTimeout(() => {
@@ -169,12 +150,9 @@ export default function ContactSection() {
       <div className="container">
         <FadeUp>
           <div className="section-head">
-            <div className="kicker">Tư vấn lộ trình</div>
-            <h2>Bắt đầu bằng một cuộc trò chuyện đúng vấn đề.</h2>
-            <p>
-              Để lại thông tin. Đội ngũ học thuật Checkmate sẽ tư vấn band hiện tại, mục tiêu và lớp phù hợp nhất cho
-              bạn.
-            </p>
+            <div className="kicker">{content.kicker}</div>
+            <h2>{content.title}</h2>
+            <p>{content.description}</p>
           </div>
         </FadeUp>
         <FadeUp delay={0.08}>
@@ -217,7 +195,7 @@ export default function ContactSection() {
                   onChange={handleChange}
                   required
                 >
-                  {CURRENT_BAND_OPTIONS.map((option) => (
+                  {content.current_band_opts.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
@@ -235,7 +213,7 @@ export default function ContactSection() {
                   onChange={handleChange}
                   required
                 >
-                  {TARGET_OPTIONS.map((option) => (
+                  {content.target_opts.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
@@ -248,7 +226,7 @@ export default function ContactSection() {
               <div className="contact-pains">
                 <label className="contact-label">Khó khăn lớn nhất của bạn hiện tại (chọn nhanh):</label>
                 <div className="contact-chips">
-                  {PAIN_OPTIONS.map((pain) => {
+                  {content.pain_opts.map((pain) => {
                     const active = selectedPains.includes(pain)
                     return (
                       <button
@@ -286,7 +264,7 @@ export default function ContactSection() {
                   ? "Đang gửi..."
                   : submitted
                     ? "Đã nhận thông tin ✓"
-                    : "Nhận tư vấn lộ trình 1-1 →"}
+                    : content.submit_label}
               </button>
 
               <p className="contact-trust">Tư vấn 1-1 miễn phí · Phản hồi trong 2 giờ · Cam kết không spam</p>

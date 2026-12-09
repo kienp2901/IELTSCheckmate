@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { ChevronLeft, ChevronRight } from "@mui/icons-material"
 import { useEffect, useMemo, useState } from "react"
 import { useSwipeable } from "react-swipeable"
+import { useContentSection } from "@/content"
 import { FadeUp } from "./motion"
 import boonImage from "../../assets/boon.png"
 import maiImage from "../../assets/mai-tran.png"
@@ -16,6 +17,18 @@ import vanhungImage from "../../assets/van-hung.jpg"
 import myduyenImage from "../../assets/my-duyen.jpg"
 import thanhmaiImage from "../../assets/thanh-mai.jpg"
 
+const AVATAR_MAP: Record<string, string> = {
+  "Minh Khang": aliImage,
+  "Thanh Mai": thanhmaiImage,
+  "Ngọc Anh": maiImage,
+  "Văn Hùng": vanhungImage,
+  "Mỹ Duyên": myduyenImage,
+  "Hoàng Phúc": boonImage,
+  "Trần Thảo": vangieImage,
+  "Đức Nam": ducnamImage,
+  "Thị Bích": thibichImage,
+}
+
 const AVATAR_CLASSES = ["", "teal-avatar", "purple-avatar", "sun-avatar"]
 
 const testimonials = [
@@ -25,7 +38,7 @@ const testimonials = [
     content:
       "Phòng luyện Speaking AI thực sự là cứu cánh cho mình. Phản hồi chi tiết về phát âm và ngữ pháp giúp mình tự tin hơn hẳn. Từ 5.5 lên 7.0 chỉ sau 3 tháng!",
     rating: 7.0,
-    avatar: aliImage,
+    avatar: AVATAR_MAP["Minh Khang"],
   },
   {
     name: "Thanh Mai",
@@ -33,7 +46,7 @@ const testimonials = [
     content:
       "Tính năng chấm Writing AI nhanh và chính xác không ngờ. Mình không còn phải chờ giáo viên hàng tuần khi học trên trung tâm nữa nữa. Các gợi ý từ vựng và cấu trúc câu rất giá trị.",
     rating: 7.5,
-    avatar: thanhmaiImage,
+    avatar: AVATAR_MAP["Thanh Mai"],
   },
   {
     name: "Quốc Bảo",
@@ -49,7 +62,7 @@ const testimonials = [
     content:
       "Checkmate Pass đúng là khoản đầu tư xứng đáng! Có tất cả mọi thứ và buổi chữa bài trực tiếp với giáo viên đã giúp mình xác định và sửa triệt để các lỗi sai cố hữu.",
     rating: 8.0,
-    avatar: maiImage,
+    avatar: AVATAR_MAP["Ngọc Anh"],
   },
   {
     name: "Văn Hùng",
@@ -57,7 +70,7 @@ const testimonials = [
     content:
       "Luyện đề Mock Test full 4 kỹ năng trong môi trường mô phỏng thi thật giúp mình quen với áp lực thời gian. Kết quả thi thật rất sát với điểm Mock mình làm trên Checkmate.",
     rating: 6.0,
-    avatar: vanhungImage,
+    avatar: AVATAR_MAP["Văn Hùng"],
   },
   {
     name: "Mỹ Duyên",
@@ -65,7 +78,7 @@ const testimonials = [
     content:
       "Mình là người đi làm, không có nhiều thời gian. Các bài giảng ngắn gọn, súc tích và AI hỗ trợ hỏi đáp bài học rất phù hợp để mình học tranh thủ.",
     rating: 7.0,
-    avatar: myduyenImage,
+    avatar: AVATAR_MAP["Mỹ Duyên"],
   },
   {
     name: "Hoàng Phúc",
@@ -73,14 +86,14 @@ const testimonials = [
     content:
       "Tính năng Topic Talk vô cùng tiện lợi! Mình có thể luyện nói các chủ đề bất cứ lúc nào, bất cứ nơi đâu mà không sợ ai đánh giá. Phân tích kết quả rất chuyên nghiệp.",
     rating: 6.5,
-    avatar: boonImage,
+    avatar: AVATAR_MAP["Hoàng Phúc"],
   },
   {
     name: "Trần Thảo",
     location: "Nghệ An",
     content: "Các tính năng ở Checkmate được cập nhật liên tục và rất thú vị. Giá thì hạt rẻ nữa",
     rating: 7.5,
-    avatar: vangieImage,
+    avatar: AVATAR_MAP["Trần Thảo"],
   },
   {
     name: "Đức Nam",
@@ -88,7 +101,7 @@ const testimonials = [
     content:
       "Bộ đề IELTS được cập nhật liên tục giúp mình chuẩn bị kỹ lưỡng cho phần Speaking Part 2 và Part 3. Mình đã gặp lại chủ đề đã luyện trong phòng thi!",
     rating: 7.0,
-    avatar: ducnamImage,
+    avatar: AVATAR_MAP["Đức Nam"],
   },
   {
     name: "Thị Bích",
@@ -96,7 +109,7 @@ const testimonials = [
     content:
       "Mình chỉ dùng gói Test Pass để luyện đề, và 10 lượt chấm Speaking/Writing AI giới hạn ban đầu đã đủ để mình hiểu được tiêu chí chấm điểm và tự điều chỉnh. Đạt được band 6.0 sau 4 tháng!",
     rating: 6.0,
-    avatar: thibichImage,
+    avatar: AVATAR_MAP["Thị Bích"],
   },
 ]
 
@@ -117,10 +130,20 @@ const getCourseByScore = (score: number) => {
 const formatScore = (score: number) => score.toFixed(1)
 
 export default function FeedbackSection() {
+  const content = useContentSection("feedback")
+  const feedbackItems = useMemo(
+    () => content.items.length
+      ? content.items.map((item) => ({
+          ...item,
+          avatar: item.image_url || AVATAR_MAP[item.name] || "",
+        }))
+      : testimonials,
+    [content.items]
+  )
   const isLargeScreen = useMediaQuery("(min-width:1051px)")
   const isMediumScreen = useMediaQuery("(min-width:651px)")
   const itemsPerPage = isLargeScreen ? 4 : isMediumScreen ? 2 : 1
-  const slideCount = Math.ceil(testimonials.length / itemsPerPage)
+  const slideCount = Math.ceil(feedbackItems.length / itemsPerPage)
   const [activeSlide, setActiveSlide] = useState(0)
   const [direction, setDirection] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
@@ -146,8 +169,8 @@ export default function FeedbackSection() {
 
   const visibleTestimonials = useMemo(() => {
     const start = activeSlide * itemsPerPage
-    return testimonials.slice(start, start + itemsPerPage)
-  }, [activeSlide, itemsPerPage])
+    return feedbackItems.slice(start, start + itemsPerPage)
+  }, [activeSlide, feedbackItems, itemsPerPage])
 
   const slideVariants = {
     enter: (dir: number) => ({ x: dir > 0 ? 100 : -100, opacity: 0 }),
@@ -160,13 +183,9 @@ export default function FeedbackSection() {
       <div className="container">
         <FadeUp>
           <div className="section-head">
-            <div className="kicker">User feedback</div>
-            <h2>
-              Học viên nói gì về
-              <br />
-              <span className="mark-coral">IELTS Checkmate?</span>
-            </h2>
-            <p>Những phản hồi đi cùng kết quả thực tế: học viên học khóa nào và đạt band bao nhiêu trong kỳ thi.</p>
+            <div className="kicker">{content.kicker}</div>
+            <h2>{content.title}</h2>
+            <p>{content.description}</p>
           </div>
         </FadeUp>
 

@@ -4,6 +4,7 @@ import type React from "react"
 import { useEffect, useRef, useState } from "react"
 import { Dialog } from "@mui/material"
 import { api } from "../api"
+import { useContentSection } from "@/content"
 import girl3d1 from "../assets/girl3d1.png"
 import Group3 from "../assets/Group3.png"
 import Ellipse2553 from "../assets/Ellipse2553.png"
@@ -35,6 +36,7 @@ const INITIAL_ERRORS = {
 }
 
 export default function ConsultationDialog({ open, onClose }: ConsultationDialogProps) {
+  const content = useContentSection("consult")
   const [formData, setFormData] = useState<FormState>(INITIAL_FORM)
   const [errors, setErrors] = useState(INITIAL_ERRORS)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -152,18 +154,16 @@ export default function ConsultationDialog({ open, onClose }: ConsultationDialog
         <div className="consult-visual">
           <div className="cchecker" />
           <div className="consult-visual-copy">
-            <div className="consult-mini-label">IELTS CHECKMATE</div>
+            <div className="consult-mini-label">{content.mini_label}</div>
             <h2 id="consultTitle">
-              Tư vấn
+              {content.title_line1}
               <br />
-              chương trình học
+              {content.title_line2}
             </h2>
-            <p>Bạn để lại thông tin, Checkmate sẽ liên hệ tư vấn lộ trình phù hợp ngay nhé.</p>
+            <p>{content.description}</p>
           </div>
           <div className="consult-badge-row">
-            <span>✓ Miễn phí</span>
-            <span>✓ Không ràng buộc</span>
-            <span>✓ Phản hồi trong 24h</span>
+            {content.badges.map((badge) => <span key={badge}>{badge}</span>)}
           </div>
           <div className="consult-visual-art">
             <img src={Ellipse2553} alt="" className="consult-art-ellipse" />
@@ -180,7 +180,7 @@ export default function ConsultationDialog({ open, onClose }: ConsultationDialog
                 ref={nameInputRef}
                 name="name"
                 required
-                placeholder="Nhập họ và tên"
+                placeholder={content.placeholder_name}
                 value={formData.name}
                 onChange={handleChange}
               />
@@ -192,7 +192,7 @@ export default function ConsultationDialog({ open, onClose }: ConsultationDialog
                 name="phone"
                 required
                 inputMode="tel"
-                placeholder="+84"
+                placeholder={content.placeholder_phone}
                 value={formData.phone}
                 onChange={handleChange}
               />
@@ -204,7 +204,7 @@ export default function ConsultationDialog({ open, onClose }: ConsultationDialog
               <input
                 name="email"
                 type="email"
-                placeholder="Nhập địa chỉ email"
+                placeholder={content.placeholder_email}
                 value={formData.email}
                 onChange={handleChange}
               />
@@ -215,11 +215,7 @@ export default function ConsultationDialog({ open, onClose }: ConsultationDialog
               Khung giờ nhận tư vấn (*)
               <select name="timeSlot" required value={formData.timeSlot} onChange={handleChange}>
                 <option value="">Chọn khung giờ</option>
-                <option value="9h - 11h sáng">9h - 11h sáng</option>
-                <option value="11h - 13h">11h - 13h</option>
-                <option value="14h - 16h">14h - 16h</option>
-                <option value="16h - 18h">16h - 18h</option>
-                <option value="19h - 21h">19h - 21h</option>
+                {content.time_slots.map((slot) => <option key={slot} value={slot}>{slot}</option>)}
               </select>
             </label>
 
@@ -228,16 +224,16 @@ export default function ConsultationDialog({ open, onClose }: ConsultationDialog
               <textarea
                 name="message"
                 rows={5}
-                placeholder={"Bạn có câu hỏi gì?\n• Hãy cho Checkmate biết trình độ hiện tại của bạn?\n• Mục tiêu mong muốn"}
+                placeholder={content.placeholder_message}
                 value={formData.message}
                 onChange={handleChange}
               />
             </label>
 
             <button className="btn btn-teal consult-submit" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Đang gửi..." : "Liên hệ ngay"}
+              {isSubmitting ? content.submitting_label : content.submit_label}
             </button>
-            <p className="consult-note">Thông tin của bạn chỉ được sử dụng để liên hệ tư vấn chương trình học.</p>
+            <p className="consult-note">{content.note}</p>
           </form>
         </div>
       </div>

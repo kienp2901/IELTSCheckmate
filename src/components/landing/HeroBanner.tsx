@@ -2,17 +2,12 @@
 
 import { motion, useInView } from "framer-motion"
 import { useEffect, useRef, useState } from "react"
+import { useContentSection, type HeroContent } from "@/content"
 import CheckmateButton from "./CheckmateButton"
 import { FadeUp, TypeWriter, usePrefersReducedMotion } from "./motion"
 
-const SKILLS = [
-  { label: "Listening", value: "6.5 ↗", tone: "up", width: "78%" },
-  { label: "Reading", value: "6.5 ↗", tone: "up", width: "80%" },
-  { label: "Speaking", value: "5.5 →", tone: "flat", width: "62%" },
-  { label: "Writing", value: "5.0 ↓", tone: "down", width: "52%" },
-] as const
-
 export default function HeroBanner() {
+  const content = useContentSection("hero")
   const reduced = usePrefersReducedMotion()
   const [prefixDone, setPrefixDone] = useState(reduced)
   const [markDone, setMarkDone] = useState(reduced)
@@ -43,22 +38,22 @@ export default function HeroBanner() {
         <div>
           <FadeUp>
             <span className="eyebrow">
-              <i /> Học có người dẫn · Luyện cùng AI
+              <i /> {content.eyebrow}
             </span>
           </FadeUp>
 
           <h1 className={reduced ? undefined : "hero-title"}>
             {reduced ? (
-              <HeroTitleFull />
+              <HeroTitleFull content={content} />
             ) : (
               <>
                 <span className="hero-title-sizer" aria-hidden>
-                  <HeroTitleFull />
+                  <HeroTitleFull content={content} />
                 </span>
                 <span className="hero-title-typed">
                   <TypeWriter
                     as="span"
-                    text="Tăng band IELTS bằng "
+                    text={content.title_prefix}
                     delay={280}
                     speed={36}
                     showCursor
@@ -67,11 +62,11 @@ export default function HeroBanner() {
                   {prefixDone ? (
                     <span className="mark-jade">
                       {markDone ? (
-                        "dữ liệu thật"
+                        content.title_mark
                       ) : (
                         <TypeWriter
                           as="span"
-                          text="dữ liệu thật"
+                          text={content.title_mark}
                           speed={36}
                           showCursor
                           onDone={() => setMarkDone(true)}
@@ -80,7 +75,7 @@ export default function HeroBanner() {
                     </span>
                   ) : null}
                   {markDone ? (
-                    <TypeWriter as="span" text=", không học mò." speed={36} showCursor />
+                    <TypeWriter as="span" text={content.title_suffix} speed={36} showCursor />
                   ) : null}
                 </span>
               </>
@@ -88,34 +83,27 @@ export default function HeroBanner() {
           </h1>
 
           <FadeUp delay={0.12}>
-            <p>
-              IELTS Checkmate kết hợp lớp học Live tương tác (tối đa 10 học viên) cùng nền tảng ICP & AI theo dõi sát
-              điểm nghẽn từng kỹ năng—để giảng viên điều chỉnh đúng thứ bạn cần cải thiện mỗi tuần.
-            </p>
+            <p>{content.description}</p>
           </FadeUp>
 
           <FadeUp delay={0.18}>
             <div className="hero-actions">
-              <CheckmateButton variant="primary" href="#test">
-                Test đầu vào miễn phí →
+              <CheckmateButton variant="primary" href={content.cta_primary_href}>
+                {content.cta_primary}
               </CheckmateButton>
-              <CheckmateButton variant="ghost" href="#courses">
-                Khám phá lộ trình
+              <CheckmateButton variant="ghost" href={content.cta_ghost_href}>
+                {content.cta_ghost}
               </CheckmateButton>
             </div>
           </FadeUp>
 
           <FadeUp delay={0.26}>
             <div className="hero-strip">
-              <span>
-                <i>✓</i> Tối đa 10 học viên / lớp
-              </span>
-              <span>
-                <i>✓</i> Giảng viên 8.0 – 8.5 IELTS
-              </span>
-              <span>
-                <i>✓</i> Cam kết đầu ra minh bạch
-              </span>
+              {content.strips.map((strip) => (
+                <span key={strip}>
+                  <i>✓</i> {strip}
+                </span>
+              ))}
             </div>
           </FadeUp>
         </div>
@@ -135,19 +123,19 @@ export default function HeroBanner() {
               <div className="mb-profile">
                 <div className="mb-avatar">ICP</div>
                 <div>
-                  <small>Hồ sơ tiến độ học viên · Tuần 6/10</small>
-                  <b>Lộ trình IELTS Level 6.5+</b>
+                  <small>{content.board_small}</small>
+                  <b>{content.board_title}</b>
                 </div>
               </div>
               <div className="mb-goal">
-                <span>Mục tiêu</span>
-                <strong>5.0 → 6.5</strong>
+                <span>{content.board_goal_label}</span>
+                <strong>{content.board_goal}</strong>
               </div>
             </div>
 
             <div className="mb-body">
               <div className="mb-skills">
-                {SKILLS.map((skill, index) => (
+                {content.skills.map((skill, index) => (
                   <motion.div
                     key={skill.label}
                     className={`sq tone-${skill.tone}`}
@@ -182,10 +170,10 @@ export default function HeroBanner() {
                   transition={{ delay: reduced ? 0 : 0.7, duration: 0.4 }}
                 >
                   <div className="mb-panel-label">
-                    <i /> AI phát hiện điểm nghẽn
+                    <i /> {content.insight_label}
                   </div>
-                  <b>Writing · Task Response</b>
-                  <p>Lập luận đoạn thân bài 2 còn thiếu ví dụ cụ thể, lặp cấu trúc câu đơn.</p>
+                  <b>{content.insight_title}</b>
+                  <p>{content.insight_body}</p>
                 </motion.div>
 
                 <motion.div
@@ -195,10 +183,10 @@ export default function HeroBanner() {
                   transition={{ delay: reduced ? 0 : 0.82, duration: 0.4 }}
                 >
                   <div className="mb-panel-label">
-                    <i /> Giảng viên điều chỉnh
+                    <i /> {content.action_label}
                   </div>
-                  <b>Giao 2 bài Task 2 trọng tâm</b>
-                  <p>Chữa trực tiếp dàn ý trong buổi Live thứ 5 & kiểm tra lại sau 7 ngày.</p>
+                  <b>{content.action_title}</b>
+                  <p>{content.action_body}</p>
                 </motion.div>
               </div>
             </div>
@@ -209,10 +197,10 @@ export default function HeroBanner() {
   )
 }
 
-function HeroTitleFull() {
+function HeroTitleFull({ content }: { content: HeroContent }) {
   return (
     <>
-      Tăng band IELTS bằng <span className="mark-jade">dữ liệu thật</span>, không học mò.
+      {content.title_prefix}<span className="mark-jade">{content.title_mark}</span>{content.title_suffix}
     </>
   )
 }

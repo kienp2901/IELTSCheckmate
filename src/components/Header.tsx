@@ -3,32 +3,28 @@
 import { useState } from "react"
 import { Drawer, IconButton } from "@mui/material"
 import { Menu, X } from "lucide-react"
-import logo from "../assets/logo.png"
+import logoFallback from "../assets/logo.png"
 import { useLocation } from "react-router"
 import { useDialog } from "@/contexts/DialogContext"
 import { useAuth } from "@/contexts/AuthContext"
-
-type MenuItem = {
-  label: string
-  href: string
-  onClick?: () => void
-}
+import { useContentSection } from "@/content"
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const { openDialog } = useDialog()
   const { isAuthenticated, login } = useAuth()
   const location = useLocation()
-  const sectionHref = (hash: string) => (location.pathname === "/" ? hash : `/${hash}`)
+  const header = useContentSection("header")
+  const sectionHref = (hash: string) => {
+    if (hash.startsWith("/") || hash.startsWith("http")) return hash
+    return location.pathname === "/" ? hash : `/${hash}`
+  }
 
-  const menuItems: MenuItem[] = [
-    { label: "IELTS Checkmate", href: sectionHref("#system") },
-    { label: "Lịch khai giảng", href: sectionHref("#schedule") },
-    { label: "Khóa học", href: sectionHref("#courses") },
-    { label: "Nền tảng", href: sectionHref("#platform") },
-    { label: "Giảng viên", href: sectionHref("#teachers") },
-    { label: "Học viên", href: sectionHref("#feedback") },
-  ]
+  const logoSrc = header.logo_url || logoFallback
+  const menuItems = (header.menu_items?.length ? header.menu_items : []).map((item) => ({
+    label: item.label,
+    href: sectionHref(item.href),
+  }))
 
   const closeDrawer = () => setMobileMenuOpen(false)
   const handleAuthAction = () => {
@@ -39,16 +35,18 @@ export default function Header() {
     login()
   }
 
+  const primaryLabel = isAuthenticated ? header.cta_dashboard : header.cta_login
+
   return (
     <header className="nav">
       <div className="container">
         <a href={sectionHref("#top")} className="logo" aria-label="IELTS Checkmate">
-          <img src={logo} alt="IELTS Checkmate" style={{ height: "32px", width: "auto", display: "block" }} />
+          <img src={logoSrc} alt="IELTS Checkmate" style={{ height: "32px", width: "auto", display: "block" }} />
         </a>
 
         <nav className="nav-links">
           {menuItems.map((item) => (
-            <a key={item.label} href={item.href} onClick={item.onClick}>
+            <a key={item.label} href={item.href}>
               {item.label}
             </a>
           ))}
@@ -56,7 +54,7 @@ export default function Header() {
 
         <div className="nav-actions">
           <button className="btn btn-outline" type="button" onClick={openDialog}>
-            Liên hệ tư vấn
+            {header.cta_outline}
           </button>
           <a
             className="btn btn-primary"
@@ -66,7 +64,7 @@ export default function Header() {
               handleAuthAction()
             }}
           >
-            {isAuthenticated ? "Vào học" : "Đăng nhập"}
+            {primaryLabel}
           </a>
         </div>
 
@@ -93,7 +91,7 @@ export default function Header() {
         <div className="nav-mobile-drawer">
           <div className="nav-mobile-header">
             <a href={sectionHref("#top")} onClick={closeDrawer} aria-label="IELTS Checkmate">
-              <img src={logo} alt="IELTS Checkmate" className="nav-mobile-logo" />
+              <img src={logoSrc} alt="IELTS Checkmate" className="nav-mobile-logo" />
             </a>
             <button type="button" className="nav-mobile-close" onClick={closeDrawer} aria-label="Đóng menu">
               <X size={20} />
@@ -117,7 +115,7 @@ export default function Header() {
                 closeDrawer()
               }}
             >
-              Liên hệ tư vấn
+              {header.cta_outline}
             </button>
             <button
               className="btn btn-primary"
@@ -127,7 +125,7 @@ export default function Header() {
                 closeDrawer()
               }}
             >
-              {isAuthenticated ? "Vào học" : "Đăng nhập"}
+              {primaryLabel}
             </button>
           </div>
         </div>
@@ -135,4 +133,3 @@ export default function Header() {
     </header>
   )
 }
-

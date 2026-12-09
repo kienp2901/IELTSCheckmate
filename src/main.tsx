@@ -11,6 +11,7 @@ import { SnackbarProvider } from "notistack";
 import  ConfirmDialog  from './components/ConfirmDialog';
 import { CustomBreadcrumbProvider } from './contexts/CustomBreadcrumb';
 import { AuthProvider } from './contexts/AuthContext';
+import { ContentProvider } from './content/ContentProvider';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   // <React.StrictMode>
@@ -19,11 +20,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <UserProvider>
           <SnackbarProvider maxSnack={10} anchorOrigin={{ vertical: 'top', horizontal: 'right' }} autoHideDuration={3000}>
           <AlertProvider>
-          
-            <App />
-          
-          
-
+            <ContentProvider>
+              <App />
+            </ContentProvider>
           </AlertProvider>
           </SnackbarProvider>
           

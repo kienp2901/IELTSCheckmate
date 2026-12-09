@@ -16,18 +16,20 @@ import CommitmentSection from "@/components/landing/CommitmentSection"
 import FinalCTASection from "@/components/landing/FinalCTASection"
 import ContactSection from "@/components/landing/ContactSection"
 import FAQSection from "@/components/landing/FAQSection"
-import { getCourseById } from "@/data/courses"
+import { useCourseById, useCourses } from "@/content"
 
 function readCourseIdFromHash() {
   const match = window.location.hash.match(/^#course\/([^/?#]+)/)
   const id = match?.[1] ? decodeURIComponent(match[1]) : null
-  return id && getCourseById(id) ? id : null
+  return id
 }
 
 export default function LandingPage() {
+  const courses = useCourses()
   const [activeCourseId, setActiveCourseId] = useState<string | null>(() =>
     typeof window === "undefined" ? null : readCourseIdFromHash()
   )
+  const activeCourse = useCourseById(activeCourseId)
 
   useEffect(() => {
     const syncFromHash = () => setActiveCourseId(readCourseIdFromHash())
@@ -37,10 +39,10 @@ export default function LandingPage() {
   }, [])
 
   const openCourse = useCallback((courseId: string) => {
-    if (!getCourseById(courseId)) return
+    if (!courses.some((course) => course.id === courseId)) return
     window.location.hash = `course/${courseId}`
     setActiveCourseId(courseId)
-  }, [])
+  }, [courses])
 
   const backToCourses = useCallback(() => {
     window.location.hash = "courses"
@@ -50,7 +52,7 @@ export default function LandingPage() {
     })
   }, [])
 
-  if (activeCourseId) {
+  if (activeCourseId && activeCourse) {
     return (
       <CourseDetailView
         courseId={activeCourseId}

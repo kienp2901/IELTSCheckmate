@@ -6,10 +6,17 @@ import { useEffect, useMemo, useState } from "react"
 import { useSwipeable } from "react-swipeable"
 import { ChevronLeft, ChevronRight } from "@mui/icons-material"
 import LinkedInIcon from "@mui/icons-material/LinkedIn"
+import { useContentSection } from "@/content"
 import { FadeUp } from "./motion"
 import MsLienImage from "../../assets/Ms-Lien.jpg"
 import MrBachImage from "../../assets/Mr-Bach.jpg"
 import MrDuyAnhImage from "../../assets/Mr-DuyAnh1.jpg"
+
+const TEACHER_IMAGE_MAP: Record<string, string> = {
+  "Cô Phạm Ngọc Liên": MsLienImage,
+  "Thầy Phan Tất Bách": MrBachImage,
+  "Thầy Nguyễn Duy Anh": MrDuyAnhImage,
+}
 
 type CouncilMember = {
   name: string
@@ -23,12 +30,12 @@ type CouncilMember = {
   }[]
 }
 
-const councilMembers: CouncilMember[] = [
+const fallbackCouncilMembers: CouncilMember[] = [
   {
     name: "Cô Phạm Ngọc Liên",
     role: "Cố vấn Học thuật",
     score: "IELTS 8.5",
-    image: MsLienImage,
+    image: TEACHER_IMAGE_MAP["Cô Phạm Ngọc Liên"],
     sections: [
       {
         title: "🎓 Học thuật",
@@ -51,7 +58,7 @@ const councilMembers: CouncilMember[] = [
     name: "Thầy Phan Tất Bách",
     role: "Cố vấn Học thuật & Nghiên cứu Ngôn ngữ",
     score: "IELTS 8.5",
-    image: MrBachImage,
+    image: TEACHER_IMAGE_MAP["Thầy Phan Tất Bách"],
     sections: [
       {
         title: "🎓 Học thuật & Nghiên cứu",
@@ -73,7 +80,7 @@ const councilMembers: CouncilMember[] = [
     name: "Thầy Nguyễn Duy Anh",
     role: "Giám đốc Học thuật IELTS Checkmate",
     score: "IELTS 8.0",
-    image: MrDuyAnhImage,
+    image: TEACHER_IMAGE_MAP["Thầy Nguyễn Duy Anh"],
     sections: [
       {
         title: "🎓 Học thuật",
@@ -94,6 +101,16 @@ const councilMembers: CouncilMember[] = [
 ]
 
 export default function TeachersSection() {
+  const content = useContentSection("teachers")
+  const councilMembers = useMemo<CouncilMember[]>(
+    () => content.items.length
+      ? content.items.map((member) => ({
+          ...member,
+          image: member.image_url || TEACHER_IMAGE_MAP[member.name] || member.image || "",
+        }))
+      : fallbackCouncilMembers,
+    [content.items]
+  )
   const theme = useTheme()
   const isMdUp = useMediaQuery(theme.breakpoints.up("md"))
   const itemsPerPage = isMdUp ? 2 : 1
@@ -128,7 +145,7 @@ export default function TeachersSection() {
     const start =
       isMdUp && councilMembers.length > itemsPerPage ? activeSlide : activeSlide * itemsPerPage
     return councilMembers.slice(start, start + itemsPerPage)
-  }, [activeSlide, itemsPerPage, isMdUp])
+  }, [activeSlide, councilMembers, itemsPerPage, isMdUp])
 
   const slideVariants = {
     enter: (dir: number) => ({ x: dir > 0 ? 100 : -100, opacity: 0 }),
@@ -141,12 +158,9 @@ export default function TeachersSection() {
       <div className="container">
         <FadeUp>
           <div className="section-head">
-            <div className="kicker">Teacher-led</div>
-            <h2>Công nghệ giúp giáo viên nhìn thấy nhiều hơn.</h2>
-            <p>
-              Đội ngũ giảng viên là người chịu trách nhiệm đọc dữ liệu, điều chỉnh ưu tiên và dẫn học viên tới band
-              tiếp theo.
-            </p>
+            <div className="kicker">{content.kicker}</div>
+            <h2>{content.title}</h2>
+            <p>{content.description}</p>
           </div>
         </FadeUp>
       </div>

@@ -58,8 +58,6 @@ export type Course = {
   pillLabel?: string
 }
 
-export type CourseFaq = { q: string; a: string }
-
 export const COURSES: Course[] = [
   {
     "id": "ielts-foundation",
@@ -889,25 +887,6 @@ export const COURSES: Course[] = [
     ]
   }
 ] as Course[]
-
-export const COURSE_FAQS: CourseFaq[] = [
-  {
-    "q": "Học phí các khóa học tại IELTS Checkmate có phát sinh thêm chi phí tài liệu hay nền tảng ICP không?",
-    "a": "Không. Toàn bộ học phí ưu đãi đã bao gồm giáo trình điện tử độc quyền, tài khoản sử dụng hệ thống ICP LMS, công cụ luyện tập AI Speaking/Writing và quyền truy cập phòng thi thử IELTS Virtual Test Room trong suốt thời gian học."
-  },
-  {
-    "q": "IELTS Checkmate có cam kết đầu ra cho các khóa học Online không?",
-    "a": "Có. Với học viên hoàn thành đúng lộ trình (đi học đầy đủ ≥ 90% số buổi và hoàn thành bài tập trên ICP), nếu chưa đạt điểm mục tiêu đầu ra, IELTS Checkmate sẽ phân tích nguyên nhân chi tiết và tài trợ hoàn toàn học phí học lại / bổ trợ 1-1 cho đến khi đạt Band cam kết."
-  },
-  {
-    "q": "Học viên có được kiểm tra trình độ đầu vào và học thử trước khi đăng ký chính thức không?",
-    "a": "Hoàn toàn được. Trước khi xếp lớp, bạn sẽ làm bài đánh giá năng lực 4 kỹ năng miễn phí và được tham gia trải nghiệm học thử tại lớp có cùng trình độ đang diễn ra để cảm nhận thực tế phương pháp giảng dạy và nền tảng ICP."
-  },
-  {
-    "q": "Nếu bận đột xuất phải nghỉ 1 buổi học Zoom thì có bị mất kiến thức không?",
-    "a": "Mọi buổi học trực tiếp qua Zoom đều được ghi hình tự động (HD Record) và đồng bộ ngay lên tài khoản ICP LMS của bạn kèm slide, ghi chú của giảng viên (In-class Notes) và bài tập tương ứng. Bạn có thể xem lại bất cứ lúc nào và đặt câu hỏi trực tiếp cho giảng viên."
-  }
-]
 
 export function getCourseById(id: string) {
   return COURSES.find((course) => course.id === id)
