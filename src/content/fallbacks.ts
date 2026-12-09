@@ -210,6 +210,10 @@ export const CONTENT_FALLBACK: LandingContent = {
       { label: "Học phí", id: "detail-tuition" },
       { label: "FAQ", id: "detail-faq" },
     ],
+    promo_label: "Học phí ưu đãi tháng 12",
+    promo_listed_prefix: "Niêm yết:",
+    promo_save_label: "Tiết kiệm ngay",
+    promo_cta_label: "Giữ suất ưu đãi ngay",
     faqs: [
       { q: "Học phí các khóa học tại IELTS Checkmate có phát sinh thêm chi phí tài liệu hay nền tảng ICP không?", a: "Không. Toàn bộ học phí ưu đãi đã bao gồm giáo trình điện tử độc quyền, tài khoản sử dụng hệ thống ICP LMS, công cụ luyện tập AI Speaking/Writing và quyền truy cập phòng thi thử IELTS Virtual Test Room trong suốt thời gian học." },
       { q: "IELTS Checkmate có cam kết đầu ra cho các khóa học Online không?", a: "Có. Với học viên hoàn thành đúng lộ trình (đi học đầy đủ ≥ 90% số buổi và hoàn thành bài tập trên ICP), nếu chưa đạt điểm mục tiêu đầu ra, IELTS Checkmate sẽ phân tích nguyên nhân chi tiết và tài trợ hoàn toàn học phí học lại / bổ trợ 1-1 cho đến khi đạt Band cam kết." },

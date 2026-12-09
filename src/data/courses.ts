@@ -1,11 +1,74 @@
 export type CourseGroup = 'ielts' | 'core'
 
+export type CurriculumSection = {
+  title: string
+  bodyHtml: string
+}
+
 export type CurriculumModule = {
   phase: string
   sessions: string
-  focus: string[]
-  icpActivity: string
-  assessment: string
+  /** Rich HTML for "Mục tiêu" */
+  objectivesHtml?: string
+  /** Nested accordions under "Nội dung khóa học" */
+  sections?: CurriculumSection[]
+  /** @deprecated Prefer objectivesHtml */
+  focus?: string[]
+  /** @deprecated Prefer sections */
+  icpActivity?: string
+  /** @deprecated Prefer sections */
+  assessment?: string
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+}
+
+/** Normalize legacy focus/icp/assessment into rich-text curriculum shape. */
+export function normalizeCurriculumModule(mod: CurriculumModule): CurriculumModule & {
+  objectivesHtml: string
+  sections: CurriculumSection[]
+} {
+  let objectivesHtml = (mod.objectivesHtml || "").trim()
+  if (!objectivesHtml && mod.focus?.length) {
+    const items = mod.focus
+      .map((item) => item.trim())
+      .filter(Boolean)
+      .map((item) => `<li>${escapeHtml(item)}</li>`)
+    if (items.length) objectivesHtml = `<ul>${items.join("")}</ul>`
+  }
+
+  let sections = (mod.sections || [])
+    .map((sec) => ({
+      title: (sec.title || "").trim(),
+      bodyHtml: (sec.bodyHtml || "").trim(),
+    }))
+    .filter((sec) => sec.title || sec.bodyHtml)
+
+  if (!sections.length) {
+    if (mod.icpActivity?.trim()) {
+      sections.push({
+        title: "Hoạt động trên nền tảng ICP",
+        bodyHtml: `<p>${escapeHtml(mod.icpActivity.trim())}</p>`,
+      })
+    }
+    if (mod.assessment?.trim()) {
+      sections.push({
+        title: "Bài đánh giá giai đoạn",
+        bodyHtml: `<p>${escapeHtml(mod.assessment.trim())}</p>`,
+      })
+    }
+  }
+
+  return {
+    ...mod,
+    objectivesHtml,
+    sections,
+  }
 }
 
 export type CourseSchedule = {
@@ -42,6 +105,7 @@ export type Course = {
   format: string
   originalPrice: string
   promoPrice: string
+  promoLabel?: string
   shortPromoPrice: string
   comboSavings: string
   nextCourseId: string
@@ -56,6 +120,7 @@ export type Course = {
   curriculum: CurriculumModule[]
   schedules: CourseSchedule[]
   pillLabel?: string
+  coverUrl?: string
 }
 
 export const COURSES: Course[] = [

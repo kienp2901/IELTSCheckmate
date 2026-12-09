@@ -217,18 +217,28 @@ export default function CourseExplorerSection({ onOpenCourse }: CourseExplorerSe
                     }
                   }}
                 >
-                  <div className={`course-card-cover tone-${course.group}${course.isBestSeller ? " best" : ""}`}>
-                    <svg className="course-card-cover-art" viewBox="0 0 120 120" aria-hidden>
-                      <circle cx="60" cy="60" r="52" fill="currentColor" />
-                      <circle
-                        cx="60"
-                        cy="60"
-                        r="34"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="6"
-                      />
-                    </svg>
+                  <div
+                    className={`course-card-cover tone-${course.group}${course.isBestSeller ? " best" : ""}${course.coverUrl ? " has-image" : ""}`}
+                    style={
+                      course.coverUrl
+                        ? { backgroundImage: `url(${course.coverUrl})` }
+                        : undefined
+                    }
+                  >
+                    {course.coverUrl ? <span className="course-card-cover-shade" aria-hidden /> : null}
+                    {!course.coverUrl ? (
+                      <svg className="course-card-cover-art" viewBox="0 0 120 120" aria-hidden>
+                        <circle cx="60" cy="60" r="52" fill="currentColor" />
+                        <circle
+                          cx="60"
+                          cy="60"
+                          r="34"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="6"
+                        />
+                      </svg>
+                    ) : null}
                     <div className="course-card-cover-top">
                       <span>{course.groupLabel}</span>
                       {course.isBestSeller ? (

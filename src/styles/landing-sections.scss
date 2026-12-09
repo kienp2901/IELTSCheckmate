@@ -1242,6 +1242,8 @@
     overflow: hidden;
     flex-shrink: 0;
     background: linear-gradient(135deg, #178a63 0%, #0d9468 48%, #46c193 100%);
+    background-size: cover;
+    background-position: center;
   }
 
   .course-card-cover.tone-core {
@@ -1250,6 +1252,27 @@
 
   .course-card-cover.best {
     background: linear-gradient(135deg, #0e412f 0%, #178a63 55%, #0d9468 100%);
+  }
+
+  .course-card-cover.has-image,
+  .course-card-cover.has-image.tone-core,
+  .course-card-cover.has-image.best {
+    background-color: #0e412f;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .course-card-cover-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(6, 40, 28, 0.35) 0%,
+      rgba(6, 40, 28, 0.55) 45%,
+      rgba(6, 40, 28, 0.78) 100%
+    );
+    pointer-events: none;
   }
 
   .course-card-cover-art {
@@ -1987,7 +2010,7 @@
     color: var(--sun);
     letter-spacing: 2px;
     font-size: 14px;
-    margin: 18px 0 10px;
+    margin: 0;
     filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.1));
   }
 

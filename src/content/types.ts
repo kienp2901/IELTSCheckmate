@@ -253,6 +253,10 @@ export type CoursesUiContent = {
 export type CourseDetailContent = {
   core_benefits: string[]
   anchors: { label: string; id: string }[]
+  promo_label: string
+  promo_listed_prefix: string
+  promo_save_label: string
+  promo_cta_label: string
   faqs: { q: string; a: string }[]
 }
 

@@ -1,9 +1,17 @@
 "use client"
 
 import React, { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { AnimatePresence, motion } from "framer-motion"
 import { useContentSection, useCourseById, useCourses } from "@/content"
 import { api } from "@/api/api"
 import { useDialog } from "@/contexts/DialogContext"
+import { normalizeCurriculumModule } from "@/data/courses"
+import { usePrefersReducedMotion } from "./motion"
+
+const accordionTransition = {
+  height: { duration: 0.34, ease: [0.22, 1, 0.36, 1] as const },
+  opacity: { duration: 0.22 },
+}
 
 type CourseDetailViewProps = {
   courseId: string
@@ -62,7 +70,9 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
   const course = useCourseById(courseId)
   const detailContent = useContentSection("course_detail")
   const { openDialog } = useDialog()
+  const reducedMotion = usePrefersReducedMotion()
   const [openModule, setOpenModule] = useState(0)
+  const [openSection, setOpenSection] = useState(0)
   const [activeAnchor, setActiveAnchor] = useState(detailContent.anchors[0]?.id || "")
   const [openFaq, setOpenFaq] = useState(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -100,6 +110,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
 
   useEffect(() => {
     setOpenModule(0)
+    setOpenSection(0)
     setActiveAnchor(detailContent.anchors[0]?.id || "")
     setOpenFaq(0)
     setSubmitted(false)
@@ -328,17 +339,19 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
 
                   <div className="cd-price-box">
                     <div>
-                      <span>Học phí ưu đãi tháng 12</span>
+                      <span>{course.promoLabel || detailContent.promo_label}</span>
                       <strong>{course.promoPrice}</strong>
                     </div>
                     <div className="right">
-                      <s>Niêm yết: {course.originalPrice}</s>
-                      <em>Tiết kiệm ngay</em>
+                      <s>
+                        {detailContent.promo_listed_prefix} {course.originalPrice}
+                      </s>
+                      <em>{detailContent.promo_save_label}</em>
                     </div>
                   </div>
 
                   <button type="button" className="cd-btn cd-btn-coral cd-btn-block" onClick={() => scrollToSection("detail-register-form")}>
-                    Giữ suất ưu đãi ngay
+                    {detailContent.promo_cta_label}
                   </button>
                 </div>
               </div>
@@ -459,42 +472,100 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
               </p>
 
               <div className="cd-modules">
-                {course.curriculum.map((mod, index) => {
+                {course.curriculum.map((rawMod, index) => {
+                  const mod = normalizeCurriculumModule(rawMod)
                   const open = openModule === index
                   return (
-                    <div key={mod.phase} className="cd-module">
-                      <button type="button" onClick={() => setOpenModule(open ? -1 : index)}>
-                        <div>
-                          <span>{mod.sessions}</span>
-                          <strong>{mod.phase}</strong>
+                    <div key={`${mod.phase}-${index}`} className={`cd-module${open ? " is-open" : ""}`}>
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        onClick={() => {
+                          if (open) {
+                            setOpenModule(-1)
+                          } else {
+                            setOpenModule(index)
+                            setOpenSection(0)
+                          }
+                        }}
+                      >
+                        <strong>{mod.phase}</strong>
+                        <div className="cd-module-aside">
+                          {mod.sessions ? <span>{mod.sessions}</span> : null}
+                          <svg className={open ? "is-open" : undefined} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                          </svg>
                         </div>
-                        <svg className={open ? "is-open" : undefined} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                        </svg>
                       </button>
-                      {open ? (
-                        <div className="cd-module-body">
-                          <p className="label">Nội dung trọng tâm</p>
-                          <ul>
-                            {mod.focus.map((item) => (
-                              <li key={item}>
-                                <span>•</span>
-                                <em>{item}</em>
-                              </li>
-                            ))}
-                          </ul>
-                          <div className="cd-module-meta">
-                            <div className="icp">
-                              <b>Hoạt động trên nền tảng ICP</b>
-                              <p>{mod.icpActivity}</p>
+                      <AnimatePresence initial={false}>
+                        {open ? (
+                          <motion.div
+                            key="module-body"
+                            className="cd-module-body"
+                            initial={reducedMotion ? false : { height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={reducedMotion ? undefined : { height: 0, opacity: 0 }}
+                            transition={reducedMotion ? { duration: 0 } : accordionTransition}
+                          >
+                            <div className="cd-module-body-inner">
+                              {mod.objectivesHtml ? (
+                                <div className="cd-curriculum-block">
+                                  <p className="cd-curriculum-label">Mục tiêu:</p>
+                                  <div
+                                    className="cd-rich-text"
+                                    dangerouslySetInnerHTML={{ __html: mod.objectivesHtml }}
+                                  />
+                                </div>
+                              ) : null}
+
+                              {mod.sections.length > 0 ? (
+                                <div className="cd-curriculum-block">
+                                  <p className="cd-curriculum-label">Nội dung khóa học:</p>
+                                  <div className="cd-curriculum-sections">
+                                    {mod.sections.map((sec, si) => {
+                                      const secOpen = openSection === si
+                                      return (
+                                        <div
+                                          key={`${sec.title}-${si}`}
+                                          className={`cd-curriculum-section${secOpen ? " is-open" : ""}`}
+                                        >
+                                          <button
+                                            type="button"
+                                            aria-expanded={secOpen}
+                                            onClick={() => setOpenSection(secOpen ? -1 : si)}
+                                          >
+                                            <strong>{sec.title}</strong>
+                                            <svg className={secOpen ? "is-open" : undefined} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                          </button>
+                                          <AnimatePresence initial={false}>
+                                            {secOpen && sec.bodyHtml ? (
+                                              <motion.div
+                                                key="section-body"
+                                                className="cd-section-body"
+                                                initial={reducedMotion ? false : { height: 0, opacity: 0 }}
+                                                animate={{ height: "auto", opacity: 1 }}
+                                                exit={reducedMotion ? undefined : { height: 0, opacity: 0 }}
+                                                transition={reducedMotion ? { duration: 0 } : accordionTransition}
+                                              >
+                                                <div
+                                                  className="cd-rich-text"
+                                                  dangerouslySetInnerHTML={{ __html: sec.bodyHtml }}
+                                                />
+                                              </motion.div>
+                                            ) : null}
+                                          </AnimatePresence>
+                                        </div>
+                                      )
+                                    })}
+                                  </div>
+                                </div>
+                              ) : null}
                             </div>
-                            <div className="assess">
-                              <b>Bài đánh giá giai đoạn</b>
-                              <p>{mod.assessment}</p>
-                            </div>
-                          </div>
-                        </div>
-                      ) : null}
+                          </motion.div>
+                        ) : null}
+                      </AnimatePresence>
                     </div>
                   )
                 })}
@@ -776,8 +847,8 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                 {detailContent.faqs.map((faq, index) => {
                   const open = openFaq === index
                   return (
-                    <div key={faq.q} className="cd-faq">
-                      <button type="button" onClick={() => setOpenFaq(open ? -1 : index)}>
+                    <div key={faq.q} className={`cd-faq${open ? " is-open" : ""}`}>
+                      <button type="button" aria-expanded={open} onClick={() => setOpenFaq(open ? -1 : index)}>
                         <span>
                           {index + 1}. {faq.q}
                         </span>
@@ -785,7 +856,20 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                         </svg>
                       </button>
-                      {open ? <div className="cd-faq-body">{faq.a}</div> : null}
+                      <AnimatePresence initial={false}>
+                        {open ? (
+                          <motion.div
+                            key="faq-body"
+                            className="cd-faq-body"
+                            initial={reducedMotion ? false : { height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={reducedMotion ? undefined : { height: 0, opacity: 0 }}
+                            transition={reducedMotion ? { duration: 0 } : accordionTransition}
+                          >
+                            <div className="cd-faq-body-inner">{faq.a}</div>
+                          </motion.div>
+                        ) : null}
+                      </AnimatePresence>
                     </div>
                   )
                 })}
