@@ -342,9 +342,13 @@ function cm_content_rest_landing() {
 			'items'       => cm_content_get_faqs(),
 		),
 		'course_detail' => array(
-			'core_benefits' => $line_list( $s['course_detail']['core_benefits'] ),
-			'anchors'       => $course_anchors,
-			'faqs'          => $course_faqs,
+			'core_benefits'       => $line_list( $s['course_detail']['core_benefits'] ),
+			'anchors'             => $course_anchors,
+			'promo_label'         => $s['course_detail']['promo_label'],
+			'promo_listed_prefix' => $s['course_detail']['promo_listed_prefix'],
+			'promo_save_label'    => $s['course_detail']['promo_save_label'],
+			'promo_cta_label'     => $s['course_detail']['promo_cta_label'],
+			'faqs'                => $course_faqs,
 		),
 		'consult'      => array(
 			'mini_label'          => $s['consult']['mini_label'],

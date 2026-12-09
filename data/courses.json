@@ -101,7 +101,8 @@
           "seats": "Mới mở lớp",
           "status": "open"
         }
-      ]
+      ],
+      "promoLabel": "Học phí ưu đãi tháng 12"
     },
     {
       "id": "ielts-sprint",
@@ -205,7 +206,8 @@
           "seats": "Mới mở lớp",
           "status": "open"
         }
-      ]
+      ],
+      "promoLabel": "Học phí ưu đãi tháng 12"
     },
     {
       "id": "ielts-bloom",
@@ -308,7 +310,8 @@
           "seats": "Mới mở lớp",
           "status": "open"
         }
-      ]
+      ],
+      "promoLabel": "Học phí ưu đãi tháng 12"
     },
     {
       "id": "ielts-intensive",
@@ -462,7 +465,8 @@
           "seats": "Mới mở lớp",
           "status": "open"
         }
-      ]
+      ],
+      "promoLabel": "Học phí ưu đãi tháng 12"
     },
     {
       "id": "ielts-checkmate",
@@ -619,7 +623,8 @@
           "seats": "Mới mở lớp",
           "status": "open"
         }
-      ]
+      ],
+      "promoLabel": "Học phí ưu đãi tháng 12"
     },
     {
       "id": "core-grammar",
@@ -722,7 +727,8 @@
           "seats": "Mới mở lớp",
           "status": "open"
         }
-      ]
+      ],
+      "promoLabel": "Học phí ưu đãi tháng 12"
     },
     {
       "id": "core-pronunciation",
@@ -825,7 +831,8 @@
           "seats": "Mới mở lớp",
           "status": "open"
         }
-      ]
+      ],
+      "promoLabel": "Học phí ưu đãi tháng 12"
     }
   ],
   "COURSE_FAQS": [

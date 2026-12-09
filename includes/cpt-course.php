@@ -24,7 +24,7 @@ function cm_content_register_course_cpt() {
 			'show_ui'             => true,
 			'show_in_menu'        => 'checkmate-content',
 			'capability_type'     => 'post',
-			'supports'            => array( 'title', 'page-attributes' ),
+			'supports'            => array( 'title', 'thumbnail', 'page-attributes' ),
 			'exclude_from_search' => true,
 			'publicly_queryable'  => false,
 		)
@@ -32,9 +32,21 @@ function cm_content_register_course_cpt() {
 }
 add_action( 'init', 'cm_content_register_course_cpt' );
 
+/**
+ * Label featured image as course cover.
+ */
+function cm_content_course_thumbnail_labels( $labels ) {
+	$labels->featured_image        = 'Ảnh cover khóa học';
+	$labels->set_featured_image    = 'Chọn ảnh cover';
+	$labels->remove_featured_image = 'Xóa ảnh cover';
+	$labels->use_featured_image    = 'Dùng làm ảnh cover';
+	return $labels;
+}
+add_filter( 'post_type_labels_cm_course', 'cm_content_course_thumbnail_labels' );
+
 function cm_content_course_meta_boxes() {
 	add_meta_box( 'cm_course_basics', 'Thông tin cơ bản', 'cm_content_course_basics_render', 'cm_course', 'normal', 'high' );
-	add_meta_box( 'cm_course_curriculum', 'Lộ trình học (Curriculum)', 'cm_content_course_curriculum_render', 'cm_course', 'normal', 'default' );
+	add_meta_box( 'cm_course_curriculum', 'Nội dung chương trình học', 'cm_content_course_curriculum_render', 'cm_course', 'normal', 'default' );
 	add_meta_box( 'cm_course_schedules', 'Lịch khai giảng khóa học', 'cm_content_course_schedules_render', 'cm_course', 'normal', 'default' );
 	add_meta_box( 'cm_course_skills', 'Skill outcomes (khi outcomeType = skills)', 'cm_content_course_skills_render', 'cm_course', 'normal', 'default' );
 }
@@ -54,6 +66,8 @@ function cm_content_course_admin_assets( $hook ) {
 		return;
 	}
 
+	wp_enqueue_editor();
+
 	wp_add_inline_style(
 		'wp-admin',
 		'.cm-repeater{margin:0 0 16px}.cm-repeater-item{border:1px solid #c3c4c7;background:#fff;border-radius:4px;padding:12px 14px;margin:0 0 12px;position:relative}
@@ -62,40 +76,128 @@ function cm_content_course_admin_assets( $hook ) {
 		.cm-repeater-item .form-table{margin:0}
 		.cm-repeater-item .form-table th{width:140px;padding:8px 10px 8px 0}
 		.cm-repeater-item .form-table td{padding:8px 0}
-		.cm-repeater-actions{margin:8px 0 0}'
+		.cm-repeater-actions{margin:8px 0 0}
+		.cm-sections-list{margin:8px 0 0;padding:10px;background:#f6f7f7;border:1px solid #dcdcde;border-radius:4px}
+		.cm-section-item{background:#fff;border:1px solid #c3c4c7;border-radius:4px;padding:10px 12px;margin:0 0 10px;position:relative}
+		.cm-section-item h5{margin:0 0 8px;padding-right:70px;font-size:13px}
+		.cm-section-item .cm-remove-section{position:absolute;top:8px;right:8px}
+		.cm-rich-wrap{max-width:100%}.cm-rich-wrap .wp-editor-wrap{margin-top:4px}'
 	);
 
 	wp_add_inline_script(
 		'jquery',
-		"(function($){
-			function reindex(list, prefix){
-				list.children('.cm-repeater-item').each(function(i){
-					$(this).attr('data-index', i);
-					$(this).find('h4 .cm-index').text(i+1);
-					$(this).find('[name]').each(function(){
-						var name = $(this).attr('name');
-						if(!name) return;
-						$(this).attr('name', name.replace(new RegExp('^'+prefix+'\\\\[\\\\d+\\\\]'), prefix+'['+i+']'));
+		'(function($){
+			function uid(prefix){
+				return (prefix||"cm-rich")+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+			}
+			function destroyRich(root){
+				root.find("textarea.cm-rich-editor").each(function(){
+					if(!this.id||!window.wp||!wp.editor) return;
+					try{ wp.editor.remove(this.id); }catch(e){}
+				});
+			}
+			function initRich(root){
+				if(!window.wp||!wp.editor) return;
+				root.find("textarea.cm-rich-editor").each(function(){
+					if(!this.id){ this.id = uid(); }
+					if(window.tinymce && tinymce.get(this.id)) return;
+					wp.editor.initialize(this.id, {
+						tinymce: {
+							wpautop: true,
+							plugins: "lists link paste",
+							toolbar1: "bold italic bullist numlist link unlink undo redo",
+							toolbar2: "",
+							height: 160
+						},
+						quicktags: true,
+						mediaButtons: false
 					});
 				});
 			}
-			$(document).on('click', '.cm-add-row', function(e){
+			function reindex(list, prefix){
+				list.children(".cm-repeater-item").each(function(i){
+					$(this).attr("data-index", i);
+					$(this).find("> h4 .cm-index").text(i+1);
+					$(this).find("[name]").each(function(){
+						var name = $(this).attr("name");
+						if(!name) return;
+						$(this).attr("name", name.replace(new RegExp("^"+prefix+"\\\\[\\\\d+\\\\]"), prefix+"["+i+"]"));
+					});
+				});
+			}
+			function renumberCurriculum(){
+				$("#cm-curriculum-list > .cm-repeater-item").each(function(i){
+					$(this).find("> h4 .cm-index").text(i+1);
+					$(this).find(".cm-sections-list > .cm-section-item").each(function(si){
+						$(this).find("h5 .cm-sindex").text(si+1);
+					});
+				});
+			}
+			function nextIndex(list){
+				var max = -1;
+				list.children(".cm-repeater-item").each(function(){
+					var i = parseInt($(this).attr("data-index"), 10);
+					if(!isNaN(i) && i > max) max = i;
+				});
+				return max + 1;
+			}
+			$(function(){ initRich($(document)); });
+			$(document).on("click", ".cm-add-row", function(e){
 				e.preventDefault();
-				var target = $($(this).data('target'));
-				var tmpl = $($(this).data('template')).html();
-				var index = target.children('.cm-repeater-item').length;
-				tmpl = tmpl.replace(/__INDEX__/g, index).replace(/__N__/g, index+1);
-				target.append(tmpl);
+				var target = $($(this).data("target"));
+				var tmpl = $($(this).data("template")).html();
+				var index = target.is("#cm-curriculum-list") ? nextIndex(target) : target.children(".cm-repeater-item").length;
+				tmpl = tmpl.replace(/__INDEX__/g, index).replace(/__N__/g, index+1)
+					.replace(/__SINDEX__/g, "0").replace(/__SN__/g, "1")
+					.replace(/__EDITOR_ID__/g, function(){ return uid(); });
+				var row = $(tmpl);
+				target.append(row);
+				initRich(row);
 			});
-			$(document).on('click', '.cm-remove-row', function(e){
+			$(document).on("click", ".cm-add-section", function(e){
 				e.preventDefault();
-				var item = $(this).closest('.cm-repeater-item');
+				var item = $(this).closest(".cm-curriculum-item");
+				var list = item.find(".cm-sections-list");
+				var modIndex = item.attr("data-index");
+				var max = -1;
+				list.children(".cm-section-item").each(function(){
+					var name = $(this).find("[name]").first().attr("name") || "";
+					var m = name.match(/\[sections\]\[(\d+)\]/);
+					if(m){ max = Math.max(max, parseInt(m[1], 10)); }
+				});
+				var sIndex = max + 1;
+				var tmpl = $("#cm-curriculum-section-tmpl").html()
+					.replace(/__INDEX__/g, modIndex)
+					.replace(/__SINDEX__/g, sIndex)
+					.replace(/__SN__/g, sIndex+1)
+					.replace(/__EDITOR_ID__/g, function(){ return uid(); });
+				var sec = $(tmpl);
+				list.append(sec);
+				initRich(sec);
+			});
+			$(document).on("click", ".cm-remove-section", function(e){
+				e.preventDefault();
+				var sec = $(this).closest(".cm-section-item");
+				destroyRich(sec);
+				sec.remove();
+			});
+			$(document).on("click", ".cm-remove-row", function(e){
+				e.preventDefault();
+				var item = $(this).closest(".cm-repeater-item");
 				var list = item.parent();
-				var prefix = list.data('prefix');
+				var prefix = list.data("prefix");
+				destroyRich(item);
 				item.remove();
-				reindex(list, prefix);
+				if(list.is("#cm-curriculum-list")){
+					renumberCurriculum();
+					return;
+				}
+				if(prefix){ reindex(list, prefix); }
 			});
-		})(jQuery);"
+			$("#post").on("submit", function(){
+				if(window.tinymce){ tinymce.triggerSave(); }
+			});
+		})(jQuery);'
 	);
 }
 add_action( 'admin_enqueue_scripts', 'cm_content_course_admin_assets' );
@@ -119,6 +221,7 @@ function cm_content_course_basics_render( $post ) {
 		'format'          => 'Format',
 		'originalPrice'   => 'Original price',
 		'promoPrice'      => 'Promo price',
+		'promoLabel'      => 'Nhãn ưu đãi (VD: Học phí ưu đãi tháng 12)',
 		'shortPromoPrice' => 'Short promo price',
 		'comboSavings'    => 'Combo savings',
 		'nextCourseId'    => 'Next course ID',
@@ -165,34 +268,53 @@ function cm_content_course_curriculum_render( $post ) {
 	if ( ! $rows ) {
 		$rows = array(
 			array(
-				'phase'       => '',
-				'sessions'    => '',
-				'focus'       => array(),
-				'icpActivity' => '',
-				'assessment'  => '',
+				'phase'           => '',
+				'sessions'        => '',
+				'objectivesHtml'  => '',
+				'sections'        => array(
+					array(
+						'title'    => '',
+						'bodyHtml' => '',
+					),
+				),
 			),
 		);
 	}
 	?>
-	<p class="description">Mỗi khối = 1 giai đoạn. Focus: mỗi dòng 1 ý.</p>
+	<p class="description">Mỗi khối = 1 module (vd. IELTS Listening). Dùng editor để bôi đậm / in nghiêng / danh sách lồng nhau — không bắt buộc mỗi dòng là 1 gạch đầu dòng.</p>
 	<div class="cm-repeater" id="cm-curriculum-list" data-prefix="cm_curriculum">
 		<?php foreach ( $rows as $i => $row ) : ?>
-			<?php cm_content_course_curriculum_row( $i, $row ); ?>
+			<?php cm_content_course_curriculum_row( $i, cm_content_normalize_curriculum_module( $row ) ); ?>
 		<?php endforeach; ?>
 	</div>
 	<p class="cm-repeater-actions">
-		<button type="button" class="button cm-add-row" data-target="#cm-curriculum-list" data-template="#cm-curriculum-tmpl">+ Thêm giai đoạn</button>
+		<button type="button" class="button cm-add-row" data-target="#cm-curriculum-list" data-template="#cm-curriculum-tmpl">+ Thêm module</button>
 	</p>
 	<script type="text/template" id="cm-curriculum-tmpl">
 		<?php
 		ob_start();
-		cm_content_course_curriculum_row( '__INDEX__', array(
-			'phase'       => '',
-			'sessions'    => '',
-			'focus'       => array(),
-			'icpActivity' => '',
-			'assessment'  => '',
-		), true );
+		cm_content_course_curriculum_row(
+			'__INDEX__',
+			array(
+				'phase'          => '',
+				'sessions'       => '',
+				'objectivesHtml' => '',
+				'sections'       => array(
+					array(
+						'title'    => '',
+						'bodyHtml' => '',
+					),
+				),
+			),
+			true
+		);
+		echo ob_get_clean(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		?>
+	</script>
+	<script type="text/template" id="cm-curriculum-section-tmpl">
+		<?php
+		ob_start();
+		cm_content_course_curriculum_section_row( '__INDEX__', '__SINDEX__', array( 'title' => '', 'bodyHtml' => '' ), true );
 		echo ob_get_clean(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		?>
 	</script>
@@ -201,42 +323,82 @@ function cm_content_course_curriculum_render( $post ) {
 
 /**
  * @param int|string $i Index.
- * @param array      $row Row.
+ * @param array      $row Row (normalized).
  * @param bool       $tmpl Template mode.
  */
 function cm_content_course_curriculum_row( $i, $row, $tmpl = false ) {
-	$n     = $tmpl ? '__N__' : ( (int) $i + 1 );
-	$phase = (string) ( $row['phase'] ?? '' );
-	$sess  = (string) ( $row['sessions'] ?? '' );
-	$focus = isset( $row['focus'] ) && is_array( $row['focus'] ) ? implode( "\n", $row['focus'] ) : '';
-	$icp   = (string) ( $row['icpActivity'] ?? '' );
-	$assess = (string) ( $row['assessment'] ?? '' );
+	$n       = $tmpl ? '__N__' : ( (int) $i + 1 );
+	$phase   = (string) ( $row['phase'] ?? '' );
+	$sess    = (string) ( $row['sessions'] ?? '' );
+	$obj     = (string) ( $row['objectivesHtml'] ?? '' );
+	$sections = isset( $row['sections'] ) && is_array( $row['sections'] ) ? $row['sections'] : array();
+	if ( ! $sections ) {
+		$sections = array(
+			array(
+				'title'    => '',
+				'bodyHtml' => '',
+			),
+		);
+	}
+	$obj_id = $tmpl ? '__EDITOR_ID__' : ( 'cm-obj-' . $i . '-' . wp_unique_id() );
 	?>
-	<div class="cm-repeater-item" data-index="<?php echo esc_attr( (string) $i ); ?>">
-		<h4>Giai đoạn <span class="cm-index"><?php echo esc_html( (string) $n ); ?></span></h4>
+	<div class="cm-repeater-item cm-curriculum-item" data-index="<?php echo esc_attr( (string) $i ); ?>">
+		<h4>Module <span class="cm-index"><?php echo esc_html( (string) $n ); ?></span></h4>
 		<button type="button" class="button-link-delete cm-remove-row">Xóa</button>
 		<table class="form-table" role="presentation"><tbody>
 			<tr>
-				<th>Tên giai đoạn</th>
-				<td><input class="large-text" name="cm_curriculum[<?php echo esc_attr( (string) $i ); ?>][phase]" value="<?php echo esc_attr( $phase ); ?>" placeholder="Giai đoạn 1: ..."></td>
+				<th>Tên module</th>
+				<td><input class="large-text" name="cm_curriculum[<?php echo esc_attr( (string) $i ); ?>][phase]" value="<?php echo esc_attr( $phase ); ?>" placeholder="IELTS Listening"></td>
 			</tr>
 			<tr>
 				<th>Số buổi</th>
-				<td><input class="regular-text" name="cm_curriculum[<?php echo esc_attr( (string) $i ); ?>][sessions]" value="<?php echo esc_attr( $sess ); ?>" placeholder="8 buổi"></td>
+				<td><input class="regular-text" name="cm_curriculum[<?php echo esc_attr( (string) $i ); ?>][sessions]" value="<?php echo esc_attr( $sess ); ?>" placeholder="5 buổi"></td>
 			</tr>
 			<tr>
-				<th>Focus (mỗi dòng)</th>
-				<td><textarea class="large-text" rows="4" name="cm_curriculum[<?php echo esc_attr( (string) $i ); ?>][focus]"><?php echo esc_textarea( $focus ); ?></textarea></td>
-			</tr>
-			<tr>
-				<th>ICP Activity</th>
-				<td><textarea class="large-text" rows="2" name="cm_curriculum[<?php echo esc_attr( (string) $i ); ?>][icpActivity]"><?php echo esc_textarea( $icp ); ?></textarea></td>
-			</tr>
-			<tr>
-				<th>Assessment</th>
-				<td><textarea class="large-text" rows="2" name="cm_curriculum[<?php echo esc_attr( (string) $i ); ?>][assessment]"><?php echo esc_textarea( $assess ); ?></textarea></td>
+				<th>Mục tiêu</th>
+				<td class="cm-rich-wrap">
+					<textarea id="<?php echo esc_attr( $obj_id ); ?>" class="cm-rich-editor large-text" rows="5" name="cm_curriculum[<?php echo esc_attr( (string) $i ); ?>][objectivesHtml]"><?php echo esc_textarea( $obj ); ?></textarea>
+				</td>
 			</tr>
 		</tbody></table>
+		<p><strong>Nội dung khóa học</strong> (accordion con)</p>
+		<div class="cm-sections-list">
+			<?php foreach ( $sections as $si => $sec ) : ?>
+				<?php cm_content_course_curriculum_section_row( $i, $tmpl ? '__SINDEX__' : $si, $sec, $tmpl && 0 === (int) $si ); ?>
+			<?php endforeach; ?>
+		</div>
+		<p class="cm-repeater-actions">
+			<button type="button" class="button cm-add-section">+ Thêm mục nội dung</button>
+		</p>
+	</div>
+	<?php
+}
+
+/**
+ * @param int|string $i Module index.
+ * @param int|string $si Section index.
+ * @param array      $sec Section.
+ * @param bool       $tmpl Template mode.
+ */
+function cm_content_course_curriculum_section_row( $i, $si, $sec, $tmpl = false ) {
+	$sn    = $tmpl ? '__SN__' : ( (int) $si + 1 );
+	$title = (string) ( $sec['title'] ?? '' );
+	$body  = (string) ( $sec['bodyHtml'] ?? '' );
+	$ed_id = $tmpl ? '__EDITOR_ID__' : ( 'cm-sec-' . $i . '-' . $si . '-' . wp_unique_id() );
+	?>
+	<div class="cm-section-item">
+		<h5>Mục <span class="cm-sindex"><?php echo esc_html( (string) $sn ); ?></span></h5>
+		<button type="button" class="button-link-delete cm-remove-section">Xóa</button>
+		<p>
+			<label>Tiêu đề<br>
+				<input class="large-text" name="cm_curriculum[<?php echo esc_attr( (string) $i ); ?>][sections][<?php echo esc_attr( (string) $si ); ?>][title]" value="<?php echo esc_attr( $title ); ?>" placeholder="Kỹ năng nghe hiểu">
+			</label>
+		</p>
+		<p class="cm-rich-wrap">
+			<label>Nội dung<br>
+				<textarea id="<?php echo esc_attr( $ed_id ); ?>" class="cm-rich-editor large-text" rows="5" name="cm_curriculum[<?php echo esc_attr( (string) $i ); ?>][sections][<?php echo esc_attr( (string) $si ); ?>][bodyHtml]"><?php echo esc_textarea( $body ); ?></textarea>
+			</label>
+		</p>
 	</div>
 	<?php
 }
@@ -431,6 +593,80 @@ function cm_content_lines_to_array( $raw ) {
 	return array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', (string) $raw ) ) ) );
 }
 
+/**
+ * Normalize curriculum module: migrate legacy focus/icp/assessment → rich HTML.
+ *
+ * @param array $row Raw module.
+ * @return array{phase:string,sessions:string,objectivesHtml:string,sections:array<int,array{title:string,bodyHtml:string}>}
+ */
+function cm_content_normalize_curriculum_module( $row ) {
+	if ( ! is_array( $row ) ) {
+		return array(
+			'phase'          => '',
+			'sessions'       => '',
+			'objectivesHtml' => '',
+			'sections'       => array(),
+		);
+	}
+
+	$phase    = (string) ( $row['phase'] ?? '' );
+	$sessions = (string) ( $row['sessions'] ?? '' );
+	$objectives = (string) ( $row['objectivesHtml'] ?? '' );
+
+	if ( '' === trim( wp_strip_all_tags( $objectives ) ) && ! empty( $row['focus'] ) && is_array( $row['focus'] ) ) {
+		$items = array();
+		foreach ( $row['focus'] as $focus_item ) {
+			$focus_item = trim( (string) $focus_item );
+			if ( '' !== $focus_item ) {
+				$items[] = '<li>' . esc_html( $focus_item ) . '</li>';
+			}
+		}
+		if ( $items ) {
+			$objectives = '<ul>' . implode( '', $items ) . '</ul>';
+		}
+	}
+
+	$sections = array();
+	if ( ! empty( $row['sections'] ) && is_array( $row['sections'] ) ) {
+		foreach ( $row['sections'] as $sec ) {
+			if ( ! is_array( $sec ) ) {
+				continue;
+			}
+			$title = sanitize_text_field( (string) ( $sec['title'] ?? '' ) );
+			$body  = (string) ( $sec['bodyHtml'] ?? '' );
+			if ( '' === $title && '' === trim( wp_strip_all_tags( $body ) ) ) {
+				continue;
+			}
+			$sections[] = array(
+				'title'    => $title,
+				'bodyHtml' => $body,
+			);
+		}
+	}
+
+	if ( ! $sections ) {
+		if ( ! empty( $row['icpActivity'] ) ) {
+			$sections[] = array(
+				'title'    => 'Hoạt động trên nền tảng ICP',
+				'bodyHtml' => '<p>' . nl2br( esc_html( (string) $row['icpActivity'] ) ) . '</p>',
+			);
+		}
+		if ( ! empty( $row['assessment'] ) ) {
+			$sections[] = array(
+				'title'    => 'Bài đánh giá giai đoạn',
+				'bodyHtml' => '<p>' . nl2br( esc_html( (string) $row['assessment'] ) ) . '</p>',
+			);
+		}
+	}
+
+	return array(
+		'phase'          => $phase,
+		'sessions'       => $sessions,
+		'objectivesHtml' => $objectives,
+		'sections'       => $sections,
+	);
+}
+
 function cm_content_course_save_meta( $post_id ) {
 	if ( ! isset( $_POST['cm_course_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['cm_course_nonce'] ) ), 'cm_course_save' ) ) {
 		return;
@@ -471,15 +707,32 @@ function cm_content_course_save_meta( $post_id ) {
 			continue;
 		}
 		$phase = sanitize_text_field( $row['phase'] ?? '' );
-		if ( '' === $phase && '' === trim( (string) ( $row['sessions'] ?? '' ) ) ) {
+		$sess  = sanitize_text_field( $row['sessions'] ?? '' );
+		$obj   = isset( $row['objectivesHtml'] ) ? wp_kses_post( (string) $row['objectivesHtml'] ) : '';
+		$sections_in = isset( $row['sections'] ) && is_array( $row['sections'] ) ? $row['sections'] : array();
+		$sections    = array();
+		foreach ( $sections_in as $sec ) {
+			if ( ! is_array( $sec ) ) {
+				continue;
+			}
+			$title = sanitize_text_field( (string) ( $sec['title'] ?? '' ) );
+			$body  = isset( $sec['bodyHtml'] ) ? wp_kses_post( (string) $sec['bodyHtml'] ) : '';
+			if ( '' === $title && '' === trim( wp_strip_all_tags( $body ) ) ) {
+				continue;
+			}
+			$sections[] = array(
+				'title'    => $title,
+				'bodyHtml' => $body,
+			);
+		}
+		if ( '' === $phase && '' === $sess && '' === trim( wp_strip_all_tags( $obj ) ) && ! $sections ) {
 			continue;
 		}
 		$curriculum[] = array(
-			'phase'       => $phase,
-			'sessions'    => sanitize_text_field( $row['sessions'] ?? '' ),
-			'focus'       => cm_content_lines_to_array( $row['focus'] ?? '' ),
-			'icpActivity' => sanitize_textarea_field( $row['icpActivity'] ?? '' ),
-			'assessment'  => sanitize_textarea_field( $row['assessment'] ?? '' ),
+			'phase'          => $phase,
+			'sessions'       => $sess,
+			'objectivesHtml' => $obj,
+			'sections'       => $sections,
 		);
 	}
 	$existing['curriculum'] = $curriculum;
@@ -557,6 +810,11 @@ function cm_content_get_courses() {
 		}
 		if ( empty( $data['name'] ) ) {
 			$data['name'] = get_the_title( $post );
+		}
+		$cover = get_the_post_thumbnail_url( $post, 'large' );
+		$data['coverUrl'] = $cover ? $cover : '';
+		if ( ! empty( $data['curriculum'] ) && is_array( $data['curriculum'] ) ) {
+			$data['curriculum'] = array_map( 'cm_content_normalize_curriculum_module', $data['curriculum'] );
 		}
 		if ( ! empty( $data['id'] ) ) {
 			$out[] = $data;
