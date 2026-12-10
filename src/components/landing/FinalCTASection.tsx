@@ -4,7 +4,7 @@ import { ScaleFade } from "./motion"
 
 export default function FinalCTASection() {
   const content = useContentSection("final_cta")
-  const { openDialog } = useDialog()
+  const { openPlacementTest } = useDialog()
 
   return (
     <section className="section" id="test">
@@ -22,7 +22,7 @@ export default function FinalCTASection() {
             <div className="final-cta-pills">
               {content.pills.map((pill) => <span key={pill}>{pill}</span>)}
             </div>
-            <button className="btn btn-primary" type="button" onClick={openDialog}>
+            <button className="btn btn-primary" type="button" onClick={openPlacementTest}>
               {content.cta_label}
             </button>
           </div>

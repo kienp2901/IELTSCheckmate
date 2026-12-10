@@ -69,7 +69,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
   const courses = useCourses()
   const course = useCourseById(courseId)
   const detailContent = useContentSection("course_detail")
-  const { openDialog } = useDialog()
+  const { openDialog, openPlacementTest } = useDialog()
   const reducedMotion = usePrefersReducedMotion()
   const [openModule, setOpenModule] = useState(0)
   const [openSection, setOpenSection] = useState(0)
@@ -294,7 +294,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                 <button type="button" className="cd-btn cd-btn-coral" onClick={() => scrollToSection("detail-register-form")}>
                   Đăng ký tư vấn khóa học này
                 </button>
-                <button type="button" className="cd-btn cd-btn-outline" onClick={openDialog}>
+                <button type="button" className="cd-btn cd-btn-outline" onClick={openPlacementTest}>
                   Làm bài test xác định trình độ
                 </button>
               </div>

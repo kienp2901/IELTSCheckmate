@@ -12,9 +12,11 @@ const generateUUID = (): string => {
 };
 
 interface IAuthUser {
-  id?: number;
+  id?: number | string;
   email?: string;
   name?: string;
+  phone?: string;
+  username?: string;
   token?: string;
   sessionId?: string;
 }
@@ -61,13 +63,33 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, []);
 
-  const verifyToken = async (token: string): Promise<boolean> => {
+  const mapStudentToAuth = (token: string, data: Record<string, any>, sessionId?: string): IAuthUser => {
+    const firstName = String(data.firstName || data.name || '').trim();
+    const lastName = String(data.lastName || '').trim();
+    const fullName = [firstName, lastName].filter(Boolean).join(' ').trim() || firstName;
+    const email = String(data.email || '').trim();
+    const username = String(data.userName || data.username || email).trim();
+    return {
+      id: data._id || data.id || data.idStudent,
+      email: email || undefined,
+      name: fullName || undefined,
+      phone: String(data.phone || '').trim() || undefined,
+      username: username || undefined,
+      token,
+      ...(sessionId ? { sessionId } : {}),
+    };
+  };
+
+  const verifyToken = async (token: string): Promise<IAuthUser | null> => {
     try {
       const response = await portalApi.student.getInfo(token);
-      return !!(response.status && response.data);
+      if (response.status && response.data) {
+        return mapStudentToAuth(token, response.data as Record<string, any>);
+      }
+      return null;
     } catch (error) {
       console.error('Token verification failed:', error);
-      return false;
+      return null;
     }
   };
 
@@ -125,17 +147,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const wpUserToken = getCookie('wp_user_token');
 
     if (wpUserToken) {
-      const isValid = await verifyToken(wpUserToken);
-      if (isValid) {
-        persistAuth(buildAuthFromToken(wpUserToken));
+      const profile = await verifyToken(wpUserToken);
+      if (profile) {
+        persistAuth({ ...buildAuthFromToken(wpUserToken), ...profile, token: wpUserToken });
         return true;
       }
       // JWT hết ~15 phút: thử refresh trước khi coi như logout
       const refreshed = await refreshFromLms();
       if (refreshed) {
-        const refreshedValid = await verifyToken(refreshed);
-        if (refreshedValid) {
-          persistAuth(buildAuthFromToken(refreshed));
+        const refreshedProfile = await verifyToken(refreshed);
+        if (refreshedProfile) {
+          persistAuth({ ...buildAuthFromToken(refreshed), ...refreshedProfile, token: refreshed });
           return true;
         }
       }
@@ -147,9 +169,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // Không có wp_user_token: chỉ còn cơ hội nếu LMS vẫn còn refreshToken Path=/lms
     const refreshed = await refreshFromLms();
     if (refreshed) {
-      const refreshedValid = await verifyToken(refreshed);
-      if (refreshedValid) {
-        persistAuth(buildAuthFromToken(refreshed));
+      const refreshedProfile = await verifyToken(refreshed);
+      if (refreshedProfile) {
+        persistAuth({ ...buildAuthFromToken(refreshed), ...refreshedProfile, token: refreshed });
         return true;
       }
     }
@@ -190,16 +212,21 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
         if ((response.success || response.status) && response.data?.token) {
           const token = response.data.token;
-          const isTokenValid = await verifyToken(token);
+          const profile = await verifyToken(token);
 
-          if (isTokenValid) {
+          if (profile) {
             const userInfo = response.data.user_info || response.data.user;
+            const fromSso = userInfo ? mapStudentToAuth(token, userInfo as Record<string, any>, sessionId) : null;
             const authData: IAuthUser = {
-              id: userInfo?._id || userInfo?.id || userInfo?.idStudent,
-              email: userInfo?.email,
-              name: userInfo?.firstName || userInfo?.name,
-              token: token,
-              sessionId: sessionId,
+              ...fromSso,
+              ...profile,
+              token,
+              sessionId,
+              // Prefer richer portal profile; fall back to SSO payload
+              name: profile.name || fromSso?.name,
+              email: profile.email || fromSso?.email,
+              phone: profile.phone || fromSso?.phone,
+              username: profile.username || fromSso?.username,
             };
 
             persistAuth(authData);
