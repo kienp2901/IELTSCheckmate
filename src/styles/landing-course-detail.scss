@@ -2073,9 +2073,15 @@
       color: var(--cd-slate-600);
     }
 
-    b {
+    b,
+    b a {
       color: var(--cd-emerald);
       font-weight: 700;
+      text-decoration: none;
+    }
+
+    b a:hover {
+      text-decoration: underline;
     }
   }
 }

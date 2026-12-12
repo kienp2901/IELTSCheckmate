@@ -6,7 +6,18 @@ import { useContentSection, useCourseById, useCourses } from "@/content"
 import { api } from "@/api/api"
 import { useDialog } from "@/contexts/DialogContext"
 import { normalizeCurriculumModule } from "@/data/courses"
+import { fillMarkedTitle, fillTemplate } from "@/content/fillTemplate"
 import { usePrefersReducedMotion } from "./motion"
+
+function MarkedHeading({ before, mark, after }: { before: string; mark: string; after: string }) {
+  return (
+    <h2>
+      {before}
+      {mark ? <span>{mark}</span> : null}
+      {after}
+    </h2>
+  )
+}
 
 const accordionTransition = {
   height: { duration: 0.34, ease: [0.22, 1, 0.36, 1] as const },
@@ -69,7 +80,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
   const courses = useCourses()
   const course = useCourseById(courseId)
   const detailContent = useContentSection("course_detail")
-  const { openDialog, openPlacementTest } = useDialog()
+  const { openPlacementTest } = useDialog()
   const reducedMotion = usePrefersReducedMotion()
   const [openModule, setOpenModule] = useState(0)
   const [openSection, setOpenSection] = useState(0)
@@ -130,13 +141,42 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
     return (
       <div className="course-detail-view">
         <div className="cd-shell cd-missing">
-          <p>Không tìm thấy khóa học.</p>
+          <p>{detailContent.missing_message}</p>
           <button type="button" className="cd-btn cd-btn-emerald" onClick={onBack}>
-            ← Quay lại danh sách khóa học
+            {detailContent.missing_back}
           </button>
         </div>
       </div>
     )
+  }
+
+  const nextFallback = detailContent.tuition_next_fallback
+  const courseVars = {
+    name: course.name,
+    shortName: course.shortName,
+    bandRange: course.bandRange,
+    duration: course.duration,
+    phases: course.curriculum.length,
+    promoPrice: course.promoPrice,
+    format: course.format,
+    classSize: course.classSize,
+    comboSavings: course.comboSavings,
+    code: course.schedules[0]?.code || "FD-2612A",
+    count: course.signsToJoin.length,
+    nextShort: nextCourse?.shortName || nextFallback,
+    nextName: nextCourse?.name || nextFallback,
+  }
+
+  const summaryValue = (key: string) => {
+    const map: Record<string, string> = {
+      inputBand: course.inputBand,
+      outputBand: course.outputBand,
+      duration: course.duration,
+      scheduleDetail: course.scheduleDetail,
+      format: course.format,
+      classSize: course.classSize,
+    }
+    return map[key] || ""
   }
 
   const scrollToSection = (id: string) => {
@@ -149,7 +189,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
   const handleMainSubmit = async (event: FormEvent) => {
     event.preventDefault()
     if (!form.name.trim() || !form.phone.trim()) {
-      showToast("Vui lòng nhập đầy đủ Họ tên và Số điện thoại liên hệ.", "error")
+      showToast(detailContent.form_validation, "error")
       return
     }
     setIsSubmitting(true)
@@ -167,11 +207,15 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
       })
       setSubmitted(true)
       showToast(
-        `Cảm ơn ${form.name.trim()}! Chuyên viên IELTS Checkmate đã nhận yêu cầu tư vấn khóa ${course.name} và sẽ gọi lại số ${form.phone.trim()} trong 15 phút.`,
+        fillTemplate(detailContent.form_toast_success, {
+          ...courseVars,
+          person: form.name.trim(),
+          phone: form.phone.trim(),
+        }),
         "success"
       )
     } catch (error: any) {
-      showToast(error?.message || "Không gửi được yêu cầu. Vui lòng thử lại!", "error")
+      showToast(error?.message || detailContent.form_toast_error, "error")
     } finally {
       setIsSubmitting(false)
     }
@@ -180,7 +224,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
   const handleSidebarSubmit = async (event: FormEvent) => {
     event.preventDefault()
     if (!sidebarForm.name.trim() || !sidebarForm.phone.trim()) {
-      showToast("Vui lòng nhập đầy đủ Họ tên và Số điện thoại liên hệ.", "error")
+      showToast(detailContent.form_validation, "error")
       return
     }
     setSidebarSubmitting(true)
@@ -197,11 +241,15 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
       })
       setSidebarSubmitted(true)
       showToast(
-        `Cảm ơn ${sidebarForm.name.trim()}! Chuyên viên IELTS Checkmate đã nhận yêu cầu tư vấn khóa ${course.name} và sẽ gọi lại số ${sidebarForm.phone.trim()} trong 15 phút.`,
+        fillTemplate(detailContent.form_toast_success, {
+          ...courseVars,
+          person: sidebarForm.name.trim(),
+          phone: sidebarForm.phone.trim(),
+        }),
         "success"
       )
     } catch (error: any) {
-      showToast(error?.message || "Không gửi được yêu cầu. Vui lòng thử lại!", "error")
+      showToast(error?.message || detailContent.form_toast_error, "error")
     } finally {
       setSidebarSubmitting(false)
     }
@@ -214,13 +262,13 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
       note: prev.note || `Quan tâm lớp ${label}`,
     }))
     scrollToSection("detail-register-form")
-    showToast(`Đã chọn sẵn mã lớp ${code} trong form đăng ký!`, "success")
+    showToast(fillTemplate(detailContent.toast_class_selected, { code }), "success")
   }
 
   const selectPackage = (label: string) => {
     setForm((prev) => ({ ...prev, classCode: label }))
     scrollToSection("detail-register-form")
-    showToast(`Đã chọn ${label}. Vui lòng điền SĐT để nhận báo giá!`, "success")
+    showToast(fillTemplate(detailContent.toast_package_selected, { label }), "success")
   }
 
   return (
@@ -229,11 +277,11 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
         <div className="cd-shell">
           <nav>
             <button type="button" onClick={onBack}>
-              Trang chủ
+              {detailContent.breadcrumb_home}
             </button>
             <span>›</span>
             <button type="button" onClick={onBack}>
-              Khóa học
+              {detailContent.breadcrumb_courses}
             </button>
             <span>›</span>
             <span className="cd-crumb-mid">{course.groupLabel}</span>
@@ -241,7 +289,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
             <strong>{course.name}</strong>
           </nav>
           <button type="button" className="cd-back" onClick={onBack}>
-            ← Quay lại trang chủ
+            {detailContent.breadcrumb_back}
           </button>
         </div>
       </div>
@@ -253,11 +301,12 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
               <div className="cd-badges">
                 <span className="cd-badge forest">{course.groupLabel}</span>
                 <span className="cd-badge jade">{course.bandRange}</span>
-                {course.isBestSeller ? <span className="cd-badge coral">★ Khóa Best Seller</span> : null}
+                {course.isBestSeller ? <span className="cd-badge coral">{detailContent.hero_best_seller}</span> : null}
               </div>
 
               <h1>
-                Khóa học {course.name} <span>({course.bandRange})</span>
+                {detailContent.hero_course_prefix}
+                {course.name} <span>({course.bandRange})</span>
               </h1>
               <p className="cd-tagline">{course.tagline}</p>
 
@@ -265,7 +314,10 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                 <span className="score">{course.rating}</span>
                 <span className="stars">★★★★★</span>
                 <span className="sep">|</span>
-                <span className="count">{course.reviewCount}+ học viên đã hoàn thành khóa học</span>
+                <span className="count">
+                  {course.reviewCount}
+                  {detailContent.hero_review_suffix}
+                </span>
               </div>
 
               <div className="cd-pills">
@@ -292,10 +344,10 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
 
               <div className="cd-hero-actions">
                 <button type="button" className="cd-btn cd-btn-coral" onClick={() => scrollToSection("detail-register-form")}>
-                  Đăng ký tư vấn khóa học này
+                  {detailContent.hero_cta_consult}
                 </button>
                 <button type="button" className="cd-btn cd-btn-outline" onClick={openPlacementTest}>
-                  Làm bài test xác định trình độ
+                  {detailContent.hero_cta_placement}
                 </button>
               </div>
             </div>
@@ -306,35 +358,21 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                   <svg viewBox="0 0 100 100" fill="currentColor" aria-hidden>
                     <circle cx="50" cy="50" r="45" />
                   </svg>
-                  <p>Thông tin tóm tắt khóa học</p>
+                  <p>{detailContent.summary_title}</p>
                   <h2>{course.name}</h2>
                 </div>
                 <div className="cd-summary-body">
                   <div className="cd-summary-rows">
-                    <div>
-                      <span>Đầu vào:</span>
-                      <b>{course.inputBand}</b>
-                    </div>
-                    <div>
-                      <span>Mục tiêu đầu ra:</span>
-                      <b className="jade">{course.outputBand}</b>
-                    </div>
-                    <div>
-                      <span>Thời lượng:</span>
-                      <strong>{course.duration}</strong>
-                    </div>
-                    <div>
-                      <span>Lịch & giờ học:</span>
-                      <strong>{course.scheduleDetail}</strong>
-                    </div>
-                    <div>
-                      <span>Hình thức học:</span>
-                      <strong>{course.format}</strong>
-                    </div>
-                    <div>
-                      <span>Sĩ số lớp:</span>
-                      <b className="forest">{course.classSize}</b>
-                    </div>
+                    {detailContent.summary_rows.map((row) => {
+                      const value = summaryValue(row.key)
+                      const emphasis = row.key === "outputBand" ? "jade" : row.key === "classSize" ? "forest" : undefined
+                      return (
+                        <div key={row.key}>
+                          <span>{row.label}</span>
+                          {emphasis ? <b className={emphasis}>{value}</b> : <strong>{value}</strong>}
+                        </div>
+                      )
+                    })}
                   </div>
 
                   <div className="cd-price-box">
@@ -383,28 +421,26 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
             <section id="detail-audience" className="cd-section">
               <div className="cd-section-head">
                 <SectionIcon d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                <h2>
-                  Khóa học này <span>dành cho ai?</span>
-                </h2>
+                <MarkedHeading {...fillMarkedTitle(detailContent.audience_title, courseVars)} />
               </div>
 
               <div className="cd-card">
                 <p className="cd-body-text">{course.targetAudience}</p>
                 <div className="cd-io">
                   <div className="cd-io-box">
-                    <span>Trình độ đầu vào</span>
+                    <span>{detailContent.io_input_label}</span>
                     <b>{course.inputBand}</b>
                   </div>
                   <div className="cd-io-arrow">➔</div>
                   <div className="cd-io-box out">
-                    <span>Mục tiêu đầu ra</span>
+                    <span>{detailContent.io_output_label}</span>
                     <b>{course.outputBand}</b>
                   </div>
                 </div>
               </div>
 
               <div className="cd-signs">
-                <p>3 dấu hiệu cho thấy bạn nên đăng ký {course.name} ngay:</p>
+                <p>{fillTemplate(detailContent.signs_intro, courseVars)}</p>
                 <ul>
                   {course.signsToJoin.map((item) => (
                     <li key={item}>
@@ -419,9 +455,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
             <section id="detail-outcomes" className="cd-section">
               <div className="cd-section-head">
                 <SectionIcon d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                <h2>
-                  <span>Mục tiêu đầu ra</span> khóa học
-                </h2>
+                <MarkedHeading {...fillMarkedTitle(detailContent.outcomes_title, courseVars)} />
               </div>
               <p className="cd-lead">{course.outcomeIntro}</p>
 
@@ -462,14 +496,9 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
             <section id="detail-curriculum" className="cd-section">
               <div className="cd-section-head tight">
                 <SectionIcon d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                <h2>
-                  <span>Nội dung</span> chương trình học
-                </h2>
+                <MarkedHeading {...fillMarkedTitle(detailContent.curriculum_title, courseVars)} />
               </div>
-              <p className="cd-lead sm">
-                Lộ trình {course.duration} được chia thành {course.curriculum.length} giai đoạn bám sát năng lực thực tế, tích hợp bài
-                tập trên ICP LMS và thi đánh giá định kỳ.
-              </p>
+              <p className="cd-lead sm">{fillTemplate(detailContent.curriculum_lead, courseVars)}</p>
 
               <div className="cd-modules">
                 {course.curriculum.map((rawMod, index) => {
@@ -510,7 +539,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                             <div className="cd-module-body-inner">
                               {mod.objectivesHtml ? (
                                 <div className="cd-curriculum-block">
-                                  <p className="cd-curriculum-label">Mục tiêu:</p>
+                                  <p className="cd-curriculum-label">{detailContent.curriculum_objectives_label}</p>
                                   <div
                                     className="cd-rich-text"
                                     dangerouslySetInnerHTML={{ __html: mod.objectivesHtml }}
@@ -520,7 +549,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
 
                               {mod.sections.length > 0 ? (
                                 <div className="cd-curriculum-block">
-                                  <p className="cd-curriculum-label">Nội dung khóa học:</p>
+                                  <p className="cd-curriculum-label">{detailContent.curriculum_content_label}</p>
                                   <div className="cd-curriculum-sections">
                                     {mod.sections.map((sec, si) => {
                                       const secOpen = openSection === si
@@ -571,68 +600,44 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                 })}
               </div>
 
-              <div className="cd-materials">
-                <h3>Tài liệu & Giáo trình độc quyền IELTS Checkmate</h3>
-                <ul>
-                  <li>
-                    <span>✓</span> Biên soạn chuyên sâu bởi đội ngũ R&D 8.5+ IELTS
-                  </li>
-                  <li>
-                    <span>✓</span> Cập nhật đề thi thật & xu hướng ra đề mới nhất 2026
-                  </li>
-                  <li>
-                    <span>✓</span> Cá nhân hóa bài tập bổ trợ theo điểm yếu học viên
-                  </li>
-                  <li>
-                    <span>✓</span> Đồng bộ 100% học liệu & ghi chú trên ICP LMS
-                  </li>
-                </ul>
-              </div>
+              {detailContent.materials_items?.length ? (
+                <div className="cd-materials">
+                  <h3>{detailContent.materials_title}</h3>
+                  <ul>
+                    {detailContent.materials_items.map((item) => (
+                      <li key={item}>
+                        <span>✓</span> {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </section>
 
             <section id="detail-benefits" className="cd-section">
               <div className="cd-section-head">
                 <SectionIcon d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                <h2>
-                  Quyền lợi học viên & <span>Hệ sinh thái ICP</span>
-                </h2>
+                <MarkedHeading {...fillMarkedTitle(detailContent.benefits_title, courseVars)} />
               </div>
 
               <div className="cd-benefit-grid">
-                {[
-                  ["8.0+", "mint", "Giảng viên 8.0+ IELTS", "Giàu kinh nghiệm thực chiến, theo sát từng học viên và sửa lỗi trực tiếp ngay trong lớp Zoom."],
-                  ["AI", "coral", "AI Speaking theo âm vị", "Chấm điểm phát âm IPA, trọng âm, ngữ điệu và độ trôi chảy 24/7 giúp luyện nói tự tin mỗi ngày."],
-                  ["WR", "mint", "Chấm chữa Writing chi tiết", "Kết hợp AI gợi ý nhanh và Giảng viên chấm chữa sâu từng luận điểm theo 4 tiêu chí IELTS."],
-                  ["LMS", "mint", "ICP LMS lưu trữ tập trung", "Lưu toàn bộ video record buổi học, bài tập về nhà, nhận xét và biểu đồ tiến bộ rõ ràng."],
-                  ["CBT", "mint", "IELTS Virtual Test Room", "Phòng thi thử mô phỏng chuẩn giao diện thi máy tính thật, đồng bộ thời gian giúp quen áp lực."],
-                  ["✓", "forest", "Cam kết đầu ra văn bản", "Bảo vệ quyền lợi học viên tối đa với chính sách học lại & phụ đạo miễn phí nếu chưa đạt Band."],
-                ].map(([badge, tone, title, desc]) => (
-                  <div key={title}>
-                    <span className={`tone-${tone}`}>{badge}</span>
-                    <h4>{title}</h4>
-                    <p>{desc}</p>
+                {detailContent.benefits_cards.map((card) => (
+                  <div key={card.title}>
+                    <span className={`tone-${card.tone}`}>{card.badge}</span>
+                    <h4>{card.title}</h4>
+                    <p>{card.desc}</p>
                   </div>
                 ))}
               </div>
 
               <div className="cd-info-table">
-                <div className="head">Thông tin chuẩn hóa lớp học IELTS Checkmate 2026–2027</div>
-                <div className="row">
-                  <div className="label">Hình thức học</div>
-                  <div className="value">{course.format}</div>
-                </div>
-                <div className="row">
-                  <div className="label">Sĩ số tối ưu</div>
-                  <div className="value">{course.classSize} (Tương tác cao, giảng viên kèm sát từng học viên)</div>
-                </div>
-                <div className="row">
-                  <div className="label">Thi thử định kỳ</div>
-                  <div className="value">Không giới hạn trên phòng thi IELTS Virtual Test Room</div>
-                </div>
-                <div className="row">
-                  <div className="label">Chấm bài thực hành</div>
-                  <div className="value">Giảng viên chuyên môn 8.0+ kết hợp công nghệ AI Speaking & AI Writing</div>
-                </div>
+                <div className="head">{detailContent.info_table_title}</div>
+                {detailContent.info_table_rows.map((row) => (
+                  <div className="row" key={row.label}>
+                    <div className="label">{row.label}</div>
+                    <div className="value">{fillTemplate(row.value, courseVars)}</div>
+                  </div>
+                ))}
               </div>
             </section>
 
@@ -640,11 +645,9 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
               <div className="cd-section-head between">
                 <div className="cd-section-head">
                   <SectionIcon d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  <h2>
-                    Lịch khai giảng <span>{course.shortName}</span>
-                  </h2>
+                  <MarkedHeading {...fillMarkedTitle(detailContent.schedule_title, courseVars)} />
                 </div>
-                <span className="cd-chip">Tháng 12/2026 & 01/2027</span>
+                {detailContent.schedule_chip ? <span className="cd-chip">{detailContent.schedule_chip}</span> : null}
               </div>
 
               <div className="cd-schedule-table-wrap">
@@ -676,7 +679,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                               className="cd-btn-mini"
                               onClick={() => selectClass(item.code, `${item.days} (${item.time})`)}
                             >
-                              Đăng ký lớp này
+                              {detailContent.schedule_register_cta}
                             </button>
                           </td>
                         </tr>
@@ -690,83 +693,61 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
             <section id="detail-tuition" className="cd-section">
               <div className="cd-section-head">
                 <SectionIcon d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                <h2>
-                  Học phí & <span>Gói lộ trình ưu đãi</span>
-                </h2>
+                <MarkedHeading {...fillMarkedTitle(detailContent.tuition_title, courseVars)} />
               </div>
 
               <div className="cd-tuition-grid">
                 <div className="cd-tuition-card">
                   <div>
-                    <span className="pack">Gói Tiêu Chuẩn (1 khóa)</span>
+                    <span className="pack">{detailContent.tuition_standard_pack}</span>
                     <h3>{course.name}</h3>
                     <div className="price">
                       <s>{course.originalPrice}</s>
                       <div>
                         <strong>{course.promoPrice}</strong>
-                        <em>/ trọn khóa {course.duration}</em>
+                        <em>{fillTemplate(detailContent.tuition_standard_per, courseVars)}</em>
                       </div>
                     </div>
                     <ul>
-                      <li>
-                        <span>✓</span> Học trực tiếp Zoom ({course.classSize})
-                      </li>
-                      <li>
-                        <span>✓</span> Tài khoản ICP LMS + AI Speaking/Writing
-                      </li>
-                      <li>
-                        <span>✓</span> Trọn bộ giáo trình & Video Record HD
-                      </li>
-                      <li>
-                        <span>✓</span> Thi thử Virtual Test Room không giới hạn
-                      </li>
+                      {detailContent.tuition_standard_items.map((item) => (
+                        <li key={item}>
+                          <span>✓</span> {fillTemplate(item, courseVars)}
+                        </li>
+                      ))}
                     </ul>
                   </div>
                   <button
                     type="button"
                     className="cd-btn cd-btn-outline-forest"
-                    onClick={() => selectPackage(`Gói Tiêu Chuẩn — ${course.name}`)}
+                    onClick={() => selectPackage(fillTemplate(detailContent.tuition_standard_select, courseVars))}
                   >
-                    Đăng ký gói tiêu chuẩn
+                    {detailContent.tuition_standard_cta}
                   </button>
                 </div>
 
                 <div className="cd-tuition-card combo">
-                  <span className="ribbon">Tiết kiệm nhất</span>
+                  <span className="ribbon">{detailContent.tuition_combo_ribbon}</span>
                   <div>
-                    <span className="pack">Gói Combo Lộ Trình</span>
-                    <h3>
-                      {course.name} + {nextCourse?.shortName || "chặng tiếp theo"}
-                    </h3>
+                    <span className="pack">{detailContent.tuition_combo_pack}</span>
+                    <h3>{fillTemplate(detailContent.tuition_combo_title, courseVars)}</h3>
                     <div className="price">
-                      <span className="hint">Ưu đãi ghép lộ trình liên tiếp</span>
-                      <strong>Giảm thêm 15%</strong>
+                      <span className="hint">{detailContent.tuition_combo_hint}</span>
+                      <strong>{detailContent.tuition_combo_discount}</strong>
                     </div>
                     <ul>
-                      <li>
-                        <span>✓</span> Toàn bộ quyền lợi của Gói Tiêu Chuẩn
-                      </li>
-                      <li>
-                        <span>✓</span> {course.comboSavings}
-                      </li>
-                      <li>
-                        <span>✓</span> Tặng tài khoản luyện đề VIP Virtual Test Room 12 tháng
-                      </li>
-                      <li>
-                        <span>✓</span> Bảo lưu linh hoạt & Cam kết đầu ra toàn lộ trình
-                      </li>
+                      {detailContent.tuition_combo_items.map((item) => (
+                        <li key={item}>
+                          <span>✓</span> {fillTemplate(item, courseVars)}
+                        </li>
+                      ))}
                     </ul>
                   </div>
                   <button
                     type="button"
                     className="cd-btn cd-btn-coral"
-                    onClick={() =>
-                      selectPackage(
-                        `Gói Combo Lộ Trình (${course.name} + ${nextCourse?.name || "chặng tiếp theo"})`
-                      )
-                    }
+                    onClick={() => selectPackage(fillTemplate(detailContent.tuition_combo_select, courseVars))}
                   >
-                    Nhận báo giá Combo ưu đãi 15%
+                    {detailContent.tuition_combo_cta}
                   </button>
                 </div>
               </div>
@@ -775,66 +756,63 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
             <section id="detail-register-form" className="cd-section">
               <div className="cd-form-card">
                 <div className="cd-form-intro">
-                  <span>Đăng ký giữ suất ưu đãi</span>
-                  <h2>Đăng ký tư vấn khóa {course.name}</h2>
-                  <p>
-                    Chuyên viên IELTS Checkmate sẽ gửi giáo trình mẫu, lịch test đầu vào miễn phí và giữ mức học phí ưu đãi{" "}
-                    <strong>{course.promoPrice}</strong> cho bạn.
-                  </p>
+                  <span>{detailContent.form_kicker}</span>
+                  <h2>{fillTemplate(detailContent.form_title, courseVars)}</h2>
+                  <p>{fillTemplate(detailContent.form_description, courseVars)}</p>
                 </div>
 
                 {submitted ? (
                   <div className="cd-success">
-                    <h3>Đã tiếp nhận yêu cầu tư vấn!</h3>
-                    <p>Đội ngũ học thuật sẽ liên hệ qua Zalo/SĐT trong vòng 2 giờ làm việc.</p>
+                    <h3>{detailContent.form_success_title}</h3>
+                    <p>{detailContent.form_success_body}</p>
                   </div>
                 ) : (
                   <form className="cd-form" onSubmit={handleMainSubmit}>
                     <div className="grid2">
                       <label>
-                        Họ và tên *
+                        {detailContent.form_label_name}
                         <input
                           required
                           value={form.name}
                           onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-                          placeholder="Nhập họ tên của bạn"
+                          placeholder={detailContent.form_placeholder_name}
                         />
                       </label>
                       <label>
-                        Số điện thoại / Zalo *
+                        {detailContent.form_label_phone}
                         <input
                           required
                           value={form.phone}
                           onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
-                          placeholder="09xx xxx xxx"
+                          placeholder={detailContent.form_placeholder_phone}
                         />
                       </label>
                     </div>
                     <div className="grid2">
                       <label>
-                        Khóa học đang chọn
+                        {detailContent.form_label_course}
                         <input readOnly value={`${course.name} (${course.bandRange})`} className="is-readonly" />
                       </label>
                       <label>
-                        Mã lớp / Gói ưu đãi mong muốn
+                        {detailContent.form_label_class}
                         <input
                           value={form.classCode}
                           onChange={(e) => setForm((prev) => ({ ...prev, classCode: e.target.value }))}
-                          placeholder={`VD: ${course.schedules[0]?.code || "FD-2612A"} hoặc Gói Combo`}
+                          placeholder={fillTemplate(detailContent.form_placeholder_class, courseVars)}
                         />
                       </label>
                     </div>
                     <label>
-                      Ghi chú thêm (Thời gian muốn học thử, câu hỏi riêng...)
+                      {detailContent.form_label_note}
                       <textarea
                         rows={2}
                         value={form.note}
                         onChange={(e) => setForm((prev) => ({ ...prev, note: e.target.value }))}
-                        placeholder="VD: Em muốn học thử tối thứ 4 tuần này..."
+                        placeholder={detailContent.form_placeholder_note}
                       />
                     </label>
                     <button type="submit" className="cd-btn cd-btn-coral cd-btn-block" disabled={isSubmitting}>
-                      {isSubmitting ? "Đang gửi..." : "Hoàn tất đăng ký tư vấn & Nhận ưu đãi"}
+                      {isSubmitting ? detailContent.form_submitting : detailContent.form_submit}
                     </button>
                   </form>
                 )}
@@ -842,7 +820,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
             </section>
 
             <section id="detail-faq" className="cd-section">
-              <h2 className="cd-faq-title">Câu hỏi thường gặp</h2>
+              <h2 className="cd-faq-title">{detailContent.faq_title}</h2>
               <div className="cd-faqs">
                 {detailContent.faqs.map((faq, index) => {
                   const open = openFaq === index
@@ -880,11 +858,11 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
           <aside className="cd-sidebar">
             <div className="cd-sidebar-card">
               <div className="cd-sidebar-head">
-                <h3>Đăng ký học thử miễn phí</h3>
-                <span>Online</span>
+                <h3>{detailContent.sidebar_title}</h3>
+                <span>{detailContent.sidebar_badge}</span>
               </div>
               <p className="cd-sidebar-course">
-                Khóa:{" "}
+                {detailContent.sidebar_course_prefix}{" "}
                 <strong>
                   {course.name} ({course.bandRange})
                 </strong>
@@ -892,8 +870,8 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
 
               {sidebarSubmitted ? (
                 <div className="cd-success compact">
-                  <h3>Đã gửi yêu cầu!</h3>
-                  <p>Chúng tôi sẽ liên hệ sớm.</p>
+                  <h3>{detailContent.sidebar_success_title}</h3>
+                  <p>{detailContent.sidebar_success_body}</p>
                 </div>
               ) : (
                 <form className="cd-sidebar-form" onSubmit={handleSidebarSubmit}>
@@ -901,71 +879,67 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                     required
                     value={sidebarForm.name}
                     onChange={(e) => setSidebarForm((prev) => ({ ...prev, name: e.target.value }))}
-                    placeholder="Họ và tên *"
+                    placeholder={detailContent.sidebar_placeholder_name}
                   />
                   <input
                     required
                     value={sidebarForm.phone}
                     onChange={(e) => setSidebarForm((prev) => ({ ...prev, phone: e.target.value }))}
-                    placeholder="Số điện thoại liên hệ *"
+                    placeholder={detailContent.sidebar_placeholder_phone}
                   />
                   <textarea
                     rows={2}
                     value={sidebarForm.note}
                     onChange={(e) => setSidebarForm((prev) => ({ ...prev, note: e.target.value }))}
-                    placeholder="Ghi chú thêm (VD: thời gian học thử)"
+                    placeholder={detailContent.sidebar_placeholder_note}
                   />
                   <button type="submit" className="cd-btn cd-btn-coral cd-btn-block" disabled={sidebarSubmitting}>
-                    {sidebarSubmitting ? "Đang gửi..." : "Đăng ký tư vấn — Trải nghiệm học thử"}
+                    {sidebarSubmitting ? detailContent.sidebar_submitting : detailContent.sidebar_submit}
                   </button>
-                  <button type="button" className="cd-btn cd-btn-mint cd-btn-block" onClick={openDialog}>
-                    Kiểm tra trình độ đầu vào
+                  <button type="button" className="cd-btn cd-btn-mint cd-btn-block" onClick={openPlacementTest}>
+                    {detailContent.sidebar_placement_cta}
                   </button>
                 </form>
               )}
 
-              <div className="cd-hotline">
-                <p>Tư vấn nhanh (8:00 – 21:00)</p>
-                <div>
-                  <span>Hotline học vụ</span>
-                  <b>1900 6868</b>
+              {detailContent.sidebar_hotlines?.length ? (
+                <div className="cd-hotline">
+                  {detailContent.sidebar_hotline_title ? <p>{detailContent.sidebar_hotline_title}</p> : null}
+                  {detailContent.sidebar_hotlines.map((item) => (
+                    <div key={`${item.label}-${item.phone}`}>
+                      <span>{item.label}</span>
+                      <b>
+                        <a href={`tel:${item.phone.replace(/\s+/g, "")}`}>{item.phone}</a>
+                      </b>
+                    </div>
+                  ))}
                 </div>
-                <div>
-                  <span>Ms. Linh (Tư vấn IELTS)</span>
-                  <b>0988 656 202</b>
-                </div>
-                <div>
-                  <span>Ms. Thảo (Xếp lịch Test)</span>
-                  <b>0946 867 199</b>
-                </div>
-              </div>
+              ) : null}
             </div>
 
-            <div className="cd-promise">
-              <p>Cam kết chất lượng IELTS Checkmate</p>
-              <ul>
-                <li>
-                  <span>✓</span> Kiểm tra đầu vào chính xác & miễn phí
-                </li>
-                <li>
-                  <span>✓</span> Học thử khách quan tại lớp cùng trình độ
-                </li>
-                <li>
-                  <span>✓</span> Cam kết đầu ra Zero-risk: Đào tạo lại miễn phí
-                </li>
-              </ul>
-            </div>
+            {detailContent.sidebar_promise_items?.length ? (
+              <div className="cd-promise">
+                {detailContent.sidebar_promise_title ? <p>{detailContent.sidebar_promise_title}</p> : null}
+                <ul>
+                  {detailContent.sidebar_promise_items.map((item) => (
+                    <li key={item}>
+                      <span>✓</span> {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </aside>
         </div>
 
         <section className="cd-related">
           <div className="cd-related-head">
             <div>
-              <span>Gợi ý lộ trình nối tiếp</span>
-              <h2>Các khóa học liên quan & Chặng tiếp theo</h2>
+              <span>{detailContent.related_kicker}</span>
+              <h2>{detailContent.related_title}</h2>
             </div>
             <button type="button" onClick={onBack}>
-              Xem tất cả {courses.length} khóa →
+              {fillTemplate(detailContent.related_view_all, { count: courses.length })}
             </button>
           </div>
           <div className="cd-related-grid">
@@ -974,7 +948,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                 <div>
                   <div className="top">
                     <span className={index === 0 ? "next" : undefined}>
-                      {index === 0 ? "Chặng tiếp theo gợi ý" : item.groupLabel}
+                      {index === 0 ? detailContent.related_next_badge : item.groupLabel}
                     </span>
                     <em>{item.bandRange}</em>
                   </div>
@@ -985,7 +959,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                   <b>
                     {item.promoPrice} <small>• {item.duration}</small>
                   </b>
-                  <strong>Xem chi tiết →</strong>
+                  <strong>{detailContent.related_detail_cta}</strong>
                 </div>
               </button>
             ))}

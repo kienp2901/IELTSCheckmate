@@ -250,6 +250,24 @@ export type CoursesUiContent = {
   description: string
 }
 
+export type CourseDetailHotline = {
+  label: string
+  phone: string
+}
+
+export type CourseDetailMarkedTitle = {
+  before: string
+  mark: string
+  after: string
+}
+
+export type CourseDetailBenefitCard = {
+  badge: string
+  tone: string
+  title: string
+  desc: string
+}
+
 export type CourseDetailContent = {
   core_benefits: string[]
   anchors: { label: string; id: string }[]
@@ -257,6 +275,93 @@ export type CourseDetailContent = {
   promo_listed_prefix: string
   promo_save_label: string
   promo_cta_label: string
+  sidebar_hotline_title: string
+  sidebar_hotlines: CourseDetailHotline[]
+  sidebar_promise_title: string
+  sidebar_promise_items: string[]
+  missing_message: string
+  missing_back: string
+  breadcrumb_home: string
+  breadcrumb_courses: string
+  breadcrumb_back: string
+  hero_course_prefix: string
+  hero_best_seller: string
+  hero_review_suffix: string
+  hero_cta_consult: string
+  hero_cta_placement: string
+  summary_title: string
+  summary_rows: { key: string; label: string }[]
+  audience_title: CourseDetailMarkedTitle
+  outcomes_title: CourseDetailMarkedTitle
+  curriculum_title: CourseDetailMarkedTitle
+  benefits_title: CourseDetailMarkedTitle
+  schedule_title: CourseDetailMarkedTitle
+  tuition_title: CourseDetailMarkedTitle
+  io_input_label: string
+  io_output_label: string
+  signs_intro: string
+  curriculum_lead: string
+  curriculum_objectives_label: string
+  curriculum_content_label: string
+  materials_title: string
+  materials_items: string[]
+  benefits_cards: CourseDetailBenefitCard[]
+  info_table_title: string
+  info_table_rows: { label: string; value: string }[]
+  schedule_chip: string
+  schedule_register_cta: string
+  tuition_standard_pack: string
+  tuition_standard_per: string
+  tuition_standard_items: string[]
+  tuition_standard_cta: string
+  tuition_standard_select: string
+  tuition_combo_ribbon: string
+  tuition_combo_pack: string
+  tuition_combo_title: string
+  tuition_combo_hint: string
+  tuition_combo_discount: string
+  tuition_combo_items: string[]
+  tuition_combo_cta: string
+  tuition_combo_select: string
+  tuition_next_fallback: string
+  form_kicker: string
+  form_title: string
+  form_description: string
+  form_success_title: string
+  form_success_body: string
+  form_label_name: string
+  form_placeholder_name: string
+  form_label_phone: string
+  form_placeholder_phone: string
+  form_label_course: string
+  form_label_class: string
+  form_placeholder_class: string
+  form_label_note: string
+  form_placeholder_note: string
+  form_submit: string
+  form_submitting: string
+  form_validation: string
+  form_toast_success: string
+  form_toast_error: string
+  toast_class_selected: string
+  toast_package_selected: string
+  sidebar_title: string
+  sidebar_badge: string
+  sidebar_course_prefix: string
+  sidebar_placeholder_name: string
+  sidebar_placeholder_phone: string
+  sidebar_placeholder_note: string
+  sidebar_submit: string
+  sidebar_submitting: string
+  sidebar_placement_cta: string
+  sidebar_success_title: string
+  sidebar_success_body: string
+  faq_title: string
+  related_kicker: string
+  related_title: string
+  related_view_all: string
+  related_next_badge: string
+  related_detail_cta: string
   faqs: { q: string; a: string }[]
 }
 

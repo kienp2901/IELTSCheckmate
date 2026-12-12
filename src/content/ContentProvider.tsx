@@ -91,12 +91,27 @@ function mergeLanding(remote: Partial<LandingContent> | null): LandingContent {
 
     if (key === "course_detail") {
       const c = remoteVal as LandingContent["course_detail"]
+      const fb = CONTENT_FALLBACK.course_detail
       merged.course_detail = {
-        ...CONTENT_FALLBACK.course_detail,
+        ...fb,
         ...c,
-        core_benefits: hasItems(c?.core_benefits) ? c.core_benefits : CONTENT_FALLBACK.course_detail.core_benefits,
-        anchors: hasItems(c?.anchors) ? c.anchors : CONTENT_FALLBACK.course_detail.anchors,
-        faqs: hasItems(c?.faqs) ? c.faqs : CONTENT_FALLBACK.course_detail.faqs,
+        core_benefits: hasItems(c?.core_benefits) ? c.core_benefits : fb.core_benefits,
+        anchors: hasItems(c?.anchors) ? c.anchors : fb.anchors,
+        sidebar_hotlines: hasItems(c?.sidebar_hotlines) ? c.sidebar_hotlines : fb.sidebar_hotlines,
+        sidebar_promise_items: hasItems(c?.sidebar_promise_items) ? c.sidebar_promise_items : fb.sidebar_promise_items,
+        summary_rows: hasItems(c?.summary_rows) ? c.summary_rows : fb.summary_rows,
+        materials_items: hasItems(c?.materials_items) ? c.materials_items : fb.materials_items,
+        benefits_cards: hasItems(c?.benefits_cards) ? c.benefits_cards : fb.benefits_cards,
+        info_table_rows: hasItems(c?.info_table_rows) ? c.info_table_rows : fb.info_table_rows,
+        tuition_standard_items: hasItems(c?.tuition_standard_items) ? c.tuition_standard_items : fb.tuition_standard_items,
+        tuition_combo_items: hasItems(c?.tuition_combo_items) ? c.tuition_combo_items : fb.tuition_combo_items,
+        audience_title: c?.audience_title?.mark || c?.audience_title?.before ? c.audience_title : fb.audience_title,
+        outcomes_title: c?.outcomes_title?.mark || c?.outcomes_title?.before ? c.outcomes_title : fb.outcomes_title,
+        curriculum_title: c?.curriculum_title?.mark || c?.curriculum_title?.before ? c.curriculum_title : fb.curriculum_title,
+        benefits_title: c?.benefits_title?.mark || c?.benefits_title?.before ? c.benefits_title : fb.benefits_title,
+        schedule_title: c?.schedule_title?.mark || c?.schedule_title?.before ? c.schedule_title : fb.schedule_title,
+        tuition_title: c?.tuition_title?.mark || c?.tuition_title?.before ? c.tuition_title : fb.tuition_title,
+        faqs: hasItems(c?.faqs) ? c.faqs : fb.faqs,
       }
       return
     }
