@@ -124,12 +124,42 @@ function cm_content_rest_landing() {
 		);
 	}
 
+	$cd = $s['course_detail'];
 	$course_anchors = array();
-	foreach ( cm_content_parse_pipe_lines( $s['course_detail']['anchors'], 2 ) as $row ) {
+	foreach ( cm_content_parse_pipe_lines( $cd['anchors'], 2 ) as $row ) {
 		$course_anchors[] = array( 'label' => $row[0], 'id' => $row[1] );
 	}
+	$course_hotlines = array();
+	foreach ( cm_content_parse_pipe_lines( $cd['sidebar_hotlines'] ?? '', 2 ) as $row ) {
+		$course_hotlines[] = array( 'label' => $row[0], 'phone' => $row[1] );
+	}
+	$course_summary_rows = array();
+	foreach ( cm_content_parse_pipe_lines( $cd['summary_rows'] ?? '', 2 ) as $row ) {
+		$course_summary_rows[] = array( 'key' => $row[0], 'label' => $row[1] );
+	}
+	$course_benefits_cards = array();
+	foreach ( cm_content_parse_pipe_lines( $cd['benefits_cards'] ?? '', 4 ) as $row ) {
+		$course_benefits_cards[] = array(
+			'badge' => $row[0],
+			'tone'  => $row[1],
+			'title' => $row[2],
+			'desc'  => $row[3],
+		);
+	}
+	$course_info_rows = array();
+	foreach ( cm_content_parse_pipe_lines( $cd['info_table_rows'] ?? '', 2 ) as $row ) {
+		$course_info_rows[] = array( 'label' => $row[0], 'value' => $row[1] );
+	}
+	$parse_title = static function ( $raw ) {
+		$parts = array_map( 'trim', explode( '|', (string) $raw ) );
+		return array(
+			'before' => $parts[0] ?? '',
+			'mark'   => $parts[1] ?? '',
+			'after'  => $parts[2] ?? '',
+		);
+	};
 	$course_faqs = array();
-	foreach ( preg_split( '/\s*===\s*/', trim( (string) $s['course_detail']['faqs'] ) ) as $block ) {
+	foreach ( preg_split( '/\s*===\s*/', trim( (string) ( $cd['faqs'] ?? '' ) ) ) as $block ) {
 		$parts = preg_split( '/\s*---\s*/', trim( $block ), 2 );
 		if ( 2 === count( $parts ) && '' !== trim( $parts[0] ) && '' !== trim( $parts[1] ) ) {
 			$course_faqs[] = array( 'q' => trim( $parts[0] ), 'a' => trim( $parts[1] ) );
@@ -342,13 +372,100 @@ function cm_content_rest_landing() {
 			'items'       => cm_content_get_faqs(),
 		),
 		'course_detail' => array(
-			'core_benefits'       => $line_list( $s['course_detail']['core_benefits'] ),
-			'anchors'             => $course_anchors,
-			'promo_label'         => $s['course_detail']['promo_label'],
-			'promo_listed_prefix' => $s['course_detail']['promo_listed_prefix'],
-			'promo_save_label'    => $s['course_detail']['promo_save_label'],
-			'promo_cta_label'     => $s['course_detail']['promo_cta_label'],
-			'faqs'                => $course_faqs,
+			'core_benefits'               => $line_list( $cd['core_benefits'] ),
+			'anchors'                     => $course_anchors,
+			'promo_label'                 => $cd['promo_label'],
+			'promo_listed_prefix'         => $cd['promo_listed_prefix'],
+			'promo_save_label'            => $cd['promo_save_label'],
+			'promo_cta_label'             => $cd['promo_cta_label'],
+			'sidebar_hotline_title'       => $cd['sidebar_hotline_title'] ?? '',
+			'sidebar_hotlines'            => $course_hotlines,
+			'sidebar_promise_title'       => $cd['sidebar_promise_title'] ?? '',
+			'sidebar_promise_items'       => $line_list( $cd['sidebar_promise_items'] ?? '' ),
+			'missing_message'             => $cd['missing_message'] ?? '',
+			'missing_back'                => $cd['missing_back'] ?? '',
+			'breadcrumb_home'             => $cd['breadcrumb_home'] ?? '',
+			'breadcrumb_courses'          => $cd['breadcrumb_courses'] ?? '',
+			'breadcrumb_back'             => $cd['breadcrumb_back'] ?? '',
+			'hero_course_prefix'          => $cd['hero_course_prefix'] ?? '',
+			'hero_best_seller'            => $cd['hero_best_seller'] ?? '',
+			'hero_review_suffix'          => $cd['hero_review_suffix'] ?? '',
+			'hero_cta_consult'            => $cd['hero_cta_consult'] ?? '',
+			'hero_cta_placement'          => $cd['hero_cta_placement'] ?? '',
+			'summary_title'               => $cd['summary_title'] ?? '',
+			'summary_rows'                => $course_summary_rows,
+			'audience_title'              => $parse_title( $cd['audience_title'] ?? '' ),
+			'outcomes_title'              => $parse_title( $cd['outcomes_title'] ?? '' ),
+			'curriculum_title'            => $parse_title( $cd['curriculum_title'] ?? '' ),
+			'benefits_title'              => $parse_title( $cd['benefits_title'] ?? '' ),
+			'schedule_title'              => $parse_title( $cd['schedule_title'] ?? '' ),
+			'tuition_title'               => $parse_title( $cd['tuition_title'] ?? '' ),
+			'io_input_label'              => $cd['io_input_label'] ?? '',
+			'io_output_label'             => $cd['io_output_label'] ?? '',
+			'signs_intro'                 => $cd['signs_intro'] ?? '',
+			'curriculum_lead'             => $cd['curriculum_lead'] ?? '',
+			'curriculum_objectives_label' => $cd['curriculum_objectives_label'] ?? '',
+			'curriculum_content_label'    => $cd['curriculum_content_label'] ?? '',
+			'materials_title'             => $cd['materials_title'] ?? '',
+			'materials_items'             => $line_list( $cd['materials_items'] ?? '' ),
+			'benefits_cards'              => $course_benefits_cards,
+			'info_table_title'            => $cd['info_table_title'] ?? '',
+			'info_table_rows'             => $course_info_rows,
+			'schedule_chip'               => $cd['schedule_chip'] ?? '',
+			'schedule_register_cta'       => $cd['schedule_register_cta'] ?? '',
+			'tuition_standard_pack'       => $cd['tuition_standard_pack'] ?? '',
+			'tuition_standard_per'        => $cd['tuition_standard_per'] ?? '',
+			'tuition_standard_items'      => $line_list( $cd['tuition_standard_items'] ?? '' ),
+			'tuition_standard_cta'        => $cd['tuition_standard_cta'] ?? '',
+			'tuition_standard_select'     => $cd['tuition_standard_select'] ?? '',
+			'tuition_combo_ribbon'        => $cd['tuition_combo_ribbon'] ?? '',
+			'tuition_combo_pack'          => $cd['tuition_combo_pack'] ?? '',
+			'tuition_combo_title'         => $cd['tuition_combo_title'] ?? '',
+			'tuition_combo_hint'          => $cd['tuition_combo_hint'] ?? '',
+			'tuition_combo_discount'      => $cd['tuition_combo_discount'] ?? '',
+			'tuition_combo_items'         => $line_list( $cd['tuition_combo_items'] ?? '' ),
+			'tuition_combo_cta'           => $cd['tuition_combo_cta'] ?? '',
+			'tuition_combo_select'        => $cd['tuition_combo_select'] ?? '',
+			'tuition_next_fallback'       => $cd['tuition_next_fallback'] ?? '',
+			'form_kicker'                 => $cd['form_kicker'] ?? '',
+			'form_title'                  => $cd['form_title'] ?? '',
+			'form_description'            => $cd['form_description'] ?? '',
+			'form_success_title'          => $cd['form_success_title'] ?? '',
+			'form_success_body'           => $cd['form_success_body'] ?? '',
+			'form_label_name'             => $cd['form_label_name'] ?? '',
+			'form_placeholder_name'       => $cd['form_placeholder_name'] ?? '',
+			'form_label_phone'            => $cd['form_label_phone'] ?? '',
+			'form_placeholder_phone'      => $cd['form_placeholder_phone'] ?? '',
+			'form_label_course'           => $cd['form_label_course'] ?? '',
+			'form_label_class'            => $cd['form_label_class'] ?? '',
+			'form_placeholder_class'      => $cd['form_placeholder_class'] ?? '',
+			'form_label_note'             => $cd['form_label_note'] ?? '',
+			'form_placeholder_note'       => $cd['form_placeholder_note'] ?? '',
+			'form_submit'                 => $cd['form_submit'] ?? '',
+			'form_submitting'             => $cd['form_submitting'] ?? '',
+			'form_validation'             => $cd['form_validation'] ?? '',
+			'form_toast_success'          => $cd['form_toast_success'] ?? '',
+			'form_toast_error'            => $cd['form_toast_error'] ?? '',
+			'toast_class_selected'        => $cd['toast_class_selected'] ?? '',
+			'toast_package_selected'      => $cd['toast_package_selected'] ?? '',
+			'sidebar_title'               => $cd['sidebar_title'] ?? '',
+			'sidebar_badge'               => $cd['sidebar_badge'] ?? '',
+			'sidebar_course_prefix'       => $cd['sidebar_course_prefix'] ?? '',
+			'sidebar_placeholder_name'    => $cd['sidebar_placeholder_name'] ?? '',
+			'sidebar_placeholder_phone'   => $cd['sidebar_placeholder_phone'] ?? '',
+			'sidebar_placeholder_note'    => $cd['sidebar_placeholder_note'] ?? '',
+			'sidebar_submit'              => $cd['sidebar_submit'] ?? '',
+			'sidebar_submitting'          => $cd['sidebar_submitting'] ?? '',
+			'sidebar_placement_cta'       => $cd['sidebar_placement_cta'] ?? '',
+			'sidebar_success_title'       => $cd['sidebar_success_title'] ?? '',
+			'sidebar_success_body'        => $cd['sidebar_success_body'] ?? '',
+			'faq_title'                   => $cd['faq_title'] ?? '',
+			'related_kicker'              => $cd['related_kicker'] ?? '',
+			'related_title'               => $cd['related_title'] ?? '',
+			'related_view_all'            => $cd['related_view_all'] ?? '',
+			'related_next_badge'          => $cd['related_next_badge'] ?? '',
+			'related_detail_cta'          => $cd['related_detail_cta'] ?? '',
+			'faqs'                        => $course_faqs,
 		),
 		'consult'      => array(
 			'mini_label'          => $s['consult']['mini_label'],
