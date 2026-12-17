@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Checkmate Content
  * Description: CMS nội dung landing IELTS Checkmate (settings + CPT + REST API).
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: IELTS Checkmate
  * Text Domain: checkmate-content
  */
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CM_CONTENT_VERSION', '1.0.0' );
+define( 'CM_CONTENT_VERSION', '1.1.0' );
 define( 'CM_CONTENT_FILE', __FILE__ );
 define( 'CM_CONTENT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CM_CONTENT_URL', plugin_dir_url( __FILE__ ) );
@@ -25,6 +25,7 @@ require_once CM_CONTENT_DIR . 'includes/cpt-faq.php';
 require_once CM_CONTENT_DIR . 'includes/api.php';
 require_once CM_CONTENT_DIR . 'includes/admin.php';
 require_once CM_CONTENT_DIR . 'includes/seed.php';
+require_once CM_CONTENT_DIR . 'includes/export-import.php';
 
 /**
  * Root admin menu.
@@ -84,6 +85,7 @@ function cm_content_admin_home() {
 			<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=cm-settings-footer' ) ); ?>">Footer &amp; Float</a></li>
 			<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=cm-settings-terms' ) ); ?>">Terms</a></li>
 			<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=cm-settings-privacy' ) ); ?>">Privacy</a></li>
+			<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=cm-export-import' ) ); ?>"><strong>Export / Import</strong></a> — mang content staging → prod (không đụng user / options site)</li>
 		</ul>
 	</div>
 	<?php
