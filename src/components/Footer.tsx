@@ -39,15 +39,15 @@ export default function Footer() {
           </div>
           <div>
             <h4>{content.col_product_title}</h4>
-            {content.col_product.map(renderLink)}
+            {content.col_product.filter((item) => !item.href.endsWith("#system")).map(renderLink)}
           </div>
           <div>
             <h4>{content.col_support_title}</h4>
-            {content.col_support.map(renderLink)}
+            {content.col_support.filter((item) => !item.href.endsWith("#system")).map(renderLink)}
           </div>
           <div>
             <h4>{content.col_brand_title}</h4>
-            {content.col_brand.map(renderLink)}
+            {content.col_brand.filter((item) => !item.href.endsWith("#system")).map(renderLink)}
             <p>{content.copyright}</p>
           </div>
         </div>

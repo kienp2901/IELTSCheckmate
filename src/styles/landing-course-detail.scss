@@ -992,6 +992,10 @@
   }
 }
 
+.course-detail-view .cd-skills + .cd-outcomes {
+  margin-top: 1.25rem;
+}
+
 .course-detail-view .cd-skill {
   border-radius: 1rem;
   border: 1px solid;
@@ -1083,6 +1087,8 @@
   .icon {
     width: 2.25rem;
     height: 2.25rem;
+    margin: 0; // reset the global .icon margin-bottom so the title stays centered
+    flex-shrink: 0;
     border-radius: 0.75rem;
     display: flex;
     align-items: center;

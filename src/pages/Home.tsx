@@ -66,10 +66,12 @@ export default function LandingPage() {
     <>
       <PainSection />
       <PositioningSection />
-      <CheckmateSystemSection />
+      <div hidden>
+        <CheckmateSystemSection />
+      </div>
       <AIDemoSection />
-      <ScheduleSection />
       <CourseExplorerSection onOpenCourse={openCourse} />
+      <ScheduleSection />
       <PlatformSection />
       <ProofSection />
       <FeedbackSection />

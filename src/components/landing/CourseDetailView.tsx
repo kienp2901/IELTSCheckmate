@@ -9,11 +9,21 @@ import { normalizeCurriculumModule } from "@/data/courses"
 import { fillMarkedTitle, fillTemplate } from "@/content/fillTemplate"
 import { usePrefersReducedMotion } from "./motion"
 
+function needsTitleSpace(left: string, right: string) {
+  if (!left || !right) return false
+  if (/\s$/.test(left) || /^\s/.test(right)) return false
+  if (/^[,.;:!?%)\]}]/.test(right)) return false
+  if (/[(\[{]$/.test(left)) return false
+  return true
+}
+
 function MarkedHeading({ before, mark, after }: { before: string; mark: string; after: string }) {
   return (
     <h2>
       {before}
+      {mark && needsTitleSpace(before, mark) ? " " : null}
       {mark ? <span>{mark}</span> : null}
+      {needsTitleSpace(mark || before, after) ? " " : null}
       {after}
     </h2>
   )
@@ -459,7 +469,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
               </div>
               <p className="cd-lead">{course.outcomeIntro}</p>
 
-              {course.outcomeType === "skills" && course.skillOutcomes ? (
+              {!!course.skillOutcomes?.length && (
                 <div className="cd-skills">
                   {course.skillOutcomes.map((skill) => (
                     <div key={skill.skill} className={`cd-skill ${SKILL_STYLES[skill.color] || "tone-emerald"}`}>
@@ -481,9 +491,11 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                     </div>
                   ))}
                 </div>
-              ) : (
+              )}
+
+              {!!course.outcomes?.length && (
                 <div className="cd-outcomes">
-                  {(course.outcomes || []).map((item, index) => (
+                  {course.outcomes.map((item, index) => (
                     <div key={item}>
                       <b>0{index + 1}</b>
                       <p>{item}</p>

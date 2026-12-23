@@ -21,10 +21,12 @@ export default function Header() {
   }
 
   const logoSrc = header.logo_url || logoFallback
-  const menuItems = (header.menu_items?.length ? header.menu_items : []).map((item) => ({
-    label: item.label,
-    href: sectionHref(item.href),
-  }))
+  const menuItems = (header.menu_items?.length ? header.menu_items : [])
+    .filter((item) => !item.href.endsWith("#system"))
+    .map((item) => ({
+      label: item.label,
+      href: sectionHref(item.href),
+    }))
 
   const closeDrawer = () => setMobileMenuOpen(false)
   const handleAuthAction = () => {
