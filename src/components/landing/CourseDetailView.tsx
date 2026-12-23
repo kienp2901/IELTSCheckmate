@@ -92,8 +92,9 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
   const detailContent = useContentSection("course_detail")
   const { openPlacementTest } = useDialog()
   const reducedMotion = usePrefersReducedMotion()
-  const [openModule, setOpenModule] = useState(0)
-  const [openSection, setOpenSection] = useState(0)
+  // Curriculum accordions toggle independently; the first item is open by default.
+  const [moduleToggles, setModuleToggles] = useState<Record<number, boolean>>({})
+  const [sectionToggles, setSectionToggles] = useState<Record<string, boolean>>({})
   const [activeAnchor, setActiveAnchor] = useState(detailContent.anchors[0]?.id || "")
   const [openFaq, setOpenFaq] = useState(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -130,8 +131,8 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
   )
 
   useEffect(() => {
-    setOpenModule(0)
-    setOpenSection(0)
+    setModuleToggles({})
+    setSectionToggles({})
     setActiveAnchor(detailContent.anchors[0]?.id || "")
     setOpenFaq(0)
     setSubmitted(false)
@@ -515,20 +516,13 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
               <div className="cd-modules">
                 {course.curriculum.map((rawMod, index) => {
                   const mod = normalizeCurriculumModule(rawMod)
-                  const open = openModule === index
+                  const open = moduleToggles[index] ?? index === 0
                   return (
                     <div key={`${mod.phase}-${index}`} className={`cd-module${open ? " is-open" : ""}`}>
                       <button
                         type="button"
                         aria-expanded={open}
-                        onClick={() => {
-                          if (open) {
-                            setOpenModule(-1)
-                          } else {
-                            setOpenModule(index)
-                            setOpenSection(0)
-                          }
-                        }}
+                        onClick={() => setModuleToggles((prev) => ({ ...prev, [index]: !open }))}
                       >
                         <strong>{mod.phase}</strong>
                         <div className="cd-module-aside">
@@ -564,7 +558,8 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                                   <p className="cd-curriculum-label">{detailContent.curriculum_content_label}</p>
                                   <div className="cd-curriculum-sections">
                                     {mod.sections.map((sec, si) => {
-                                      const secOpen = openSection === si
+                                      const secKey = `${index}-${si}`
+                                      const secOpen = sectionToggles[secKey] ?? si === 0
                                       return (
                                         <div
                                           key={`${sec.title}-${si}`}
@@ -573,7 +568,7 @@ export default function CourseDetailView({ courseId, onBack, onOpenCourse }: Cou
                                           <button
                                             type="button"
                                             aria-expanded={secOpen}
-                                            onClick={() => setOpenSection(secOpen ? -1 : si)}
+                                            onClick={() => setSectionToggles((prev) => ({ ...prev, [secKey]: !secOpen }))}
                                           >
                                             <strong>{sec.title}</strong>
                                             <svg className={secOpen ? "is-open" : undefined} fill="none" stroke="currentColor" viewBox="0 0 24 24">
