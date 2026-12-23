@@ -681,11 +681,23 @@ function cm_content_course_save_meta( $post_id ) {
 	$existing = cm_content_get_course_meta( $post_id );
 	$in       = isset( $_POST['cm_course'] ) && is_array( $_POST['cm_course'] ) ? wp_unslash( $_POST['cm_course'] ) : array();
 
-	foreach ( $in as $key => $val ) {
-		if ( 'isBestSeller' === $key ) {
+	// Keys are camelCase: do not use sanitize_key() here, it lowercases them.
+	$allowed = array(
+		'id', 'group', 'groupLabel', 'shortName', 'bandRange', 'inputBand', 'outputBand', 'rating', 'reviewCount',
+		'duration', 'scheduleDetail', 'classSize', 'format', 'originalPrice', 'promoPrice', 'promoLabel',
+		'shortPromoPrice', 'comboSavings', 'nextCourseId', 'tagline', 'targetAudience', 'outcomeType',
+		'outcomeIntro', 'pillLabel',
+	);
+	foreach ( $allowed as $key ) {
+		if ( ! isset( $in[ $key ] ) || ! is_scalar( $in[ $key ] ) ) {
 			continue;
 		}
-		$key = sanitize_key( $key );
+		$val   = (string) $in[ $key ];
+		$lower = strtolower( $key );
+		if ( $lower !== $key ) {
+			// Drop the stray lowercase copy written by the old save handler.
+			unset( $existing[ $lower ] );
+		}
 		if ( in_array( $key, array( 'tagline', 'targetAudience', 'outcomeIntro', 'comboSavings', 'scheduleDetail', 'format' ), true ) ) {
 			$existing[ $key ] = sanitize_textarea_field( $val );
 		} else {
