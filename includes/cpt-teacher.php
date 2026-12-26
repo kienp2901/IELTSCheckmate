@@ -47,13 +47,13 @@ function cm_content_teacher_meta_box_render( $post ) {
 		$sections = '';
 	}
 	?>
-	<p><label>Vai trò<br><input class="widefat" name="cm_role" value="<?php echo esc_attr( $role ); ?>"></label></p>
-	<p><label>Score<br><input class="widefat" name="cm_score" value="<?php echo esc_attr( $score ); ?>" placeholder="IELTS 8.5"></label></p>
-	<p><label>Profile link<br><input class="widefat" name="cm_profile_link" value="<?php echo esc_attr( $link ); ?>"></label></p>
-	<p><label>Sections (mỗi block: TITLE rồi các dòng "- item")<br>
+	<p><label>Vai trò<br><input class="widefat" name="cm_role" value="<?php echo esc_attr( $role ); ?>" placeholder="Giảng viên IELTS"></label></p>
+	<p><label>Điểm IELTS<br><input class="widefat" name="cm_score" value="<?php echo esc_attr( $score ); ?>" placeholder="IELTS 8.5"></label></p>
+	<p><label>Link hồ sơ<br><input class="widefat" name="cm_profile_link" value="<?php echo esc_attr( $link ); ?>" placeholder="https://"></label></p>
+	<p><label>Các nhóm thông tin trên thẻ giảng viên<br>
 		<textarea class="large-text" rows="12" name="cm_sections"><?php echo esc_textarea( $sections ); ?></textarea>
 	</label></p>
-	<p class="description">Ví dụ:<br><code>🎓 Học thuật<br>- Dòng 1<br>- Dòng 2<br>💼 Kinh nghiệm<br>- Dòng A</code></p>
+	<p class="description">Mỗi nhóm bắt đầu bằng một dòng tiêu đề. Các ý bên dưới bắt đầu bằng dấu gạch ngang. Ví dụ:<br>Học thuật<br>- Tốt nghiệp loại giỏi<br>- Chứng chỉ giảng dạy<br>Kinh nghiệm<br>- 6 năm dạy IELTS</p>
 	<?php
 }
 

@@ -43,8 +43,8 @@ function cm_content_feedback_meta_box_render( $post ) {
 	$rating   = get_post_meta( $post->ID, '_cm_rating', true );
 	?>
 	<p><label>Địa điểm<br><input class="widefat" name="cm_location" value="<?php echo esc_attr( $location ); ?>"></label></p>
-	<p><label>Band / rating (số)<br><input class="widefat" name="cm_rating" value="<?php echo esc_attr( $rating ); ?>" placeholder="7.0"></label></p>
-	<p class="description">Tiêu đề = tên học viên. Nội dung editor = lời feedback. Ảnh đại diện = avatar.</p>
+	<p><label>Band đạt được<br><input class="widefat" name="cm_rating" value="<?php echo esc_attr( $rating ); ?>" placeholder="7.0"></label></p>
+	<p class="description">Tiêu đề là tên học viên. Ô nội dung là lời nhận xét. Ảnh đại diện là ảnh học viên.</p>
 	<?php
 }
 

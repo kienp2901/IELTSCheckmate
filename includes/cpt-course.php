@@ -48,7 +48,7 @@ function cm_content_course_meta_boxes() {
 	add_meta_box( 'cm_course_basics', 'Thông tin cơ bản', 'cm_content_course_basics_render', 'cm_course', 'normal', 'high' );
 	add_meta_box( 'cm_course_curriculum', 'Nội dung chương trình học', 'cm_content_course_curriculum_render', 'cm_course', 'normal', 'default' );
 	add_meta_box( 'cm_course_schedules', 'Lịch khai giảng khóa học', 'cm_content_course_schedules_render', 'cm_course', 'normal', 'default' );
-	add_meta_box( 'cm_course_skills', 'Skill outcomes (khi outcomeType = skills)', 'cm_content_course_skills_render', 'cm_course', 'normal', 'default' );
+	add_meta_box( 'cm_course_skills', 'Mục tiêu theo từng kỹ năng', 'cm_content_course_skills_render', 'cm_course', 'normal', 'default' );
 }
 add_action( 'add_meta_boxes', 'cm_content_course_meta_boxes' );
 
@@ -206,54 +206,92 @@ function cm_content_course_basics_render( $post ) {
 	wp_nonce_field( 'cm_course_save', 'cm_course_nonce' );
 	$data = cm_content_get_course_meta( $post->ID );
 	$fields = array(
-		'id'              => 'Course ID (slug)',
-		'group'           => 'Group (ielts|core)',
-		'groupLabel'      => 'Group label',
-		'shortName'       => 'Short name (hiện ở hàng tag)',
-		'bandRange'       => 'Band range',
-		'inputBand'       => 'Input band',
-		'outputBand'      => 'Output band',
-		'rating'          => 'Rating',
-		'reviewCount'     => 'Review count',
-		'duration'        => 'Duration',
-		'scheduleDetail'  => 'Schedule detail',
-		'classSize'       => 'Class size',
-		'format'          => 'Format',
-		'originalPrice'   => 'Original price',
-		'promoPrice'      => 'Promo price',
-		'promoLabel'      => 'Nhãn ưu đãi (VD: Học phí ưu đãi tháng 12)',
-		'shortPromoPrice' => 'Short promo price',
-		'comboSavings'    => 'Combo savings',
-		'nextCourseId'    => 'Next course ID',
-		'tagline'         => 'Tagline',
-		'targetAudience'  => 'Target audience',
-		'outcomeType'     => 'Outcome type (list|skills)',
-		'outcomeIntro'    => 'Outcome intro',
-		'pillLabel'       => 'Pill label',
+		'id'              => array( 'Mã khóa', 'Dùng trong đường dẫn trang khóa. Chỉ đổi khi thật sự cần.' ),
+		'groupLabel'      => array( 'Tên nhóm hiện trên thẻ', '' ),
+		'shortName'       => array( 'Tên ngắn', 'Hiện ở hàng nhãn và trong một số tiêu đề.' ),
+		'bandRange'       => array( 'Khoảng band', '' ),
+		'inputBand'       => array( 'Trình độ đầu vào', '' ),
+		'outputBand'      => array( 'Mục tiêu đầu ra', '' ),
+		'rating'          => array( 'Điểm đánh giá', '' ),
+		'reviewCount'     => array( 'Số học viên đã học', '' ),
+		'duration'        => array( 'Thời lượng', '' ),
+		'scheduleDetail'  => array( 'Lịch và giờ học', '' ),
+		'classSize'       => array( 'Sĩ số lớp', '' ),
+		'format'          => array( 'Hình thức học', '' ),
+		'originalPrice'   => array( 'Học phí gốc', '' ),
+		'promoPrice'      => array( 'Học phí ưu đãi', '' ),
+		'promoLabel'      => array( 'Nhãn ưu đãi', 'Ví dụ: Học phí ưu đãi tháng 12' ),
+		'shortPromoPrice' => array( 'Học phí ưu đãi dạng ngắn', 'Ví dụ: 3.29tr' ),
+		'comboSavings'    => array( 'Ưu đãi khi học combo', '' ),
+		'tagline'         => array( 'Câu giới thiệu ngắn', '' ),
+		'targetAudience'  => array( 'Đối tượng phù hợp', '' ),
+		'outcomeIntro'    => array( 'Đoạn mở đầu mục tiêu đầu ra', '' ),
+		'pillLabel'       => array( 'Nhãn nhỏ trên thẻ khóa', '' ),
 	);
+
+	$group = (string) ( $data['group'] ?? 'ielts' );
+	$next  = (string) ( $data['nextCourseId'] ?? '' );
 	echo '<table class="form-table"><tbody>';
-	foreach ( $fields as $key => $label ) {
+	echo '<tr><th>Nhóm khóa</th><td><select name="cm_course[group]">';
+	foreach ( array( 'ielts' => 'Luyện thi IELTS', 'core' => 'Khóa nền tảng' ) as $opt => $label ) {
+		printf( '<option value="%s" %s>%s</option>', esc_attr( $opt ), selected( $group, $opt, false ), esc_html( $label ) );
+	}
+	if ( '' !== $group && ! in_array( $group, array( 'ielts', 'core' ), true ) ) {
+		printf( '<option value="%s" selected>%s</option>', esc_attr( $group ), esc_html( $group ) );
+	}
+	echo '</select></td></tr>';
+
+	foreach ( $fields as $key => $meta ) {
 		$val = isset( $data[ $key ] ) ? $data[ $key ] : '';
 		if ( is_array( $val ) || is_bool( $val ) ) {
 			continue;
 		}
-		printf(
-			'<tr><th>%s</th><td><input class="large-text" name="cm_course[%s]" value="%s"></td></tr>',
-			esc_html( $label ),
-			esc_attr( $key ),
-			esc_attr( (string) $val )
-		);
+		$long = in_array( $key, array( 'tagline', 'targetAudience', 'outcomeIntro', 'scheduleDetail', 'format', 'comboSavings' ), true );
+		echo '<tr><th>' . esc_html( $meta[0] ) . '</th><td>';
+		if ( $long ) {
+			printf( '<textarea class="large-text" rows="3" name="cm_course[%s]">%s</textarea>', esc_attr( $key ), esc_textarea( (string) $val ) );
+		} else {
+			printf( '<input class="large-text" name="cm_course[%s]" value="%s">', esc_attr( $key ), esc_attr( (string) $val ) );
+		}
+		if ( $meta[1] ) {
+			echo '<p class="description">' . esc_html( $meta[1] ) . '</p>';
+		}
+		echo '</td></tr>';
 	}
+
+	echo '<tr><th>Khóa học tiếp theo</th><td><select name="cm_course[nextCourseId]"><option value="">Không có</option>';
+	$found_next = '' === $next;
+	foreach ( get_posts( array( 'post_type' => 'cm_course', 'post_status' => 'any', 'posts_per_page' => -1, 'orderby' => 'menu_order', 'order' => 'ASC' ) ) as $other ) {
+		if ( (int) $other->ID === (int) $post->ID ) {
+			continue;
+		}
+		$oid = (string) get_post_meta( $other->ID, '_cm_course_id', true );
+		if ( '' === $oid ) {
+			continue;
+		}
+		if ( $oid === $next ) {
+			$found_next = true;
+		}
+		printf( '<option value="%s" %s>%s</option>', esc_attr( $oid ), selected( $next, $oid, false ), esc_html( get_the_title( $other ) ) );
+	}
+	if ( ! $found_next ) {
+		printf( '<option value="%s" selected>%s</option>', esc_attr( $next ), esc_html( $next ) );
+	}
+	echo '</select><p class="description">Khóa được gợi ý ở cuối trang chi tiết.</p></td></tr>';
+
 	$best = ! empty( $data['isBestSeller'] );
-	echo '<tr><th>Best seller</th><td><label><input type="checkbox" name="cm_course[isBestSeller]" value="1" ' . checked( $best, true, false ) . '> Có</label></td></tr>';
+	echo '<tr><th>Khóa nổi bật</th><td><label><input type="checkbox" name="cm_course[isBestSeller]" value="1" ' . checked( $best, true, false ) . '> Hiện huy hiệu Best Seller</label></td></tr>';
 	echo '</tbody></table>';
+	if ( ! empty( $data['outcomeType'] ) ) {
+		printf( '<input type="hidden" name="cm_course[outcomeType]" value="%s">', esc_attr( (string) $data['outcomeType'] ) );
+	}
 	$signs = isset( $data['signsToJoin'] ) && is_array( $data['signsToJoin'] ) ? implode( "\n", $data['signsToJoin'] ) : '';
 	$highlights = isset( $data['cardHighlights'] ) && is_array( $data['cardHighlights'] ) ? implode( "\n", $data['cardHighlights'] ) : '';
 	$outcomes = isset( $data['outcomes'] ) && is_array( $data['outcomes'] ) ? implode( "\n", $data['outcomes'] ) : '';
 	?>
-	<p><label>Signs to join (mỗi dòng 1 mục)<br><textarea class="large-text" rows="4" name="cm_course_signs"><?php echo esc_textarea( $signs ); ?></textarea></label></p>
-	<p><label>Card highlights (mỗi dòng)<br><textarea class="large-text" rows="3" name="cm_course_highlights"><?php echo esc_textarea( $highlights ); ?></textarea></label></p>
-	<p><label>Outcomes list (mỗi dòng, dùng khi outcomeType=list)<br><textarea class="large-text" rows="4" name="cm_course_outcomes"><?php echo esc_textarea( $outcomes ); ?></textarea></label></p>
+	<p><label>Dấu hiệu nên đăng ký<br><span class="description">Mỗi dòng một ý.</span><br><textarea class="large-text" rows="4" name="cm_course_signs"><?php echo esc_textarea( $signs ); ?></textarea></label></p>
+	<p><label>Điểm nổi bật trên thẻ khóa<br><span class="description">Mỗi dòng một ý.</span><br><textarea class="large-text" rows="3" name="cm_course_highlights"><?php echo esc_textarea( $highlights ); ?></textarea></label></p>
+	<p><label>Danh sách mục tiêu đầu ra<br><span class="description">Mỗi dòng một ý. Nếu khóa cũng có mục tiêu theo kỹ năng, trang sẽ hiện cả hai.</span><br><textarea class="large-text" rows="4" name="cm_course_outcomes"><?php echo esc_textarea( $outcomes ); ?></textarea></label></p>
 	<?php
 }
 
@@ -404,99 +442,66 @@ function cm_content_course_curriculum_section_row( $i, $si, $sec, $tmpl = false 
 }
 
 /**
- * Schedules repeater.
+ * Course schedule list. Classes are edited in the shared schedule list.
  *
  * @param WP_Post $post Post.
  */
 function cm_content_course_schedules_render( $post ) {
-	$data = cm_content_get_course_meta( $post->ID );
-	$rows = isset( $data['schedules'] ) && is_array( $data['schedules'] ) ? $data['schedules'] : array();
-	if ( ! $rows ) {
-		$rows = array(
-			array(
-				'code'      => '',
-				'days'      => '',
-				'time'      => '',
-				'startDate' => '',
-				'seats'     => '',
-				'status'    => 'open',
-			),
-		);
+	$data      = cm_content_get_course_meta( $post->ID );
+	$course_id = (string) ( $data['id'] ?? get_post_meta( $post->ID, '_cm_course_id', true ) );
+	$rows      = array();
+	if ( $course_id ) {
+		foreach ( get_posts( array( 'post_type' => 'cm_schedule', 'post_status' => array( 'publish', 'draft', 'private', 'pending' ), 'posts_per_page' => -1, 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'ASC' ) ) ) as $schedule_post ) {
+			if ( ! in_array( $course_id, cm_content_schedule_course_ids( $schedule_post->ID ), true ) ) {
+				continue;
+			}
+			$row           = cm_content_schedule_course_row( $schedule_post );
+			$row['edit']   = get_edit_post_link( $schedule_post->ID, 'raw' );
+			$row['status_label'] = 'publish' === $schedule_post->post_status ? '' : $schedule_post->post_status;
+			$rows[]        = $row;
+		}
 	}
+	$add_url   = admin_url( 'post-new.php?post_type=cm_schedule' . ( $course_id ? '&cm_course=' . rawurlencode( $course_id ) : '' ) );
+	$list_url  = admin_url( 'edit.php?post_type=cm_schedule' );
 	?>
-	<p class="description">Status gợi ý: <code>open</code>, <code>soon</code>, <code>full</code>.</p>
-	<div class="cm-repeater" id="cm-schedules-list" data-prefix="cm_schedules">
-		<?php foreach ( $rows as $i => $row ) : ?>
-			<?php cm_content_course_schedule_row( $i, $row ); ?>
-		<?php endforeach; ?>
-	</div>
-	<p class="cm-repeater-actions">
-		<button type="button" class="button cm-add-row" data-target="#cm-schedules-list" data-template="#cm-schedules-tmpl">+ Thêm lịch</button>
+	<p class="description">Lịch này lấy từ mục Lịch khai giảng. Trang chủ hiện tất cả lớp đã đăng. Trang khóa này chỉ hiện các lớp đã gắn với khóa.</p>
+	<?php if ( ! $rows ) : ?>
+		<p>Khóa này chưa có lịch khai giảng.</p>
+	<?php else : ?>
+		<table class="widefat striped">
+			<thead>
+				<tr>
+					<th>Mã lớp</th>
+					<th>Lịch học</th>
+					<th>Giờ học</th>
+					<th>Khai giảng</th>
+					<th>Tình trạng</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ( $rows as $row ) : ?>
+					<tr>
+						<td><?php echo esc_html( $row['code'] ); ?></td>
+						<td><?php echo esc_html( $row['days'] ); ?></td>
+						<td><?php echo esc_html( $row['time'] ); ?></td>
+						<td><?php echo esc_html( $row['startDate'] ); ?></td>
+						<td>
+							<?php echo esc_html( $row['seats'] ); ?>
+							<?php if ( ! empty( $row['status_label'] ) ) : ?>
+								<br><span class="description"><?php echo esc_html( $row['status_label'] ); ?> — chưa hiện trên website</span>
+							<?php endif; ?>
+						</td>
+						<td><?php if ( ! empty( $row['edit'] ) ) : ?><a href="<?php echo esc_url( $row['edit'] ); ?>">Sửa</a><?php endif; ?></td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+	<?php endif; ?>
+	<p>
+		<a class="button button-primary" href="<?php echo esc_url( $add_url ); ?>">Thêm lịch cho khóa này</a>
+		<a class="button" href="<?php echo esc_url( $list_url ); ?>">Mở danh sách lịch khai giảng</a>
 	</p>
-	<script type="text/template" id="cm-schedules-tmpl">
-		<?php
-		ob_start();
-		cm_content_course_schedule_row( '__INDEX__', array(
-			'code'      => '',
-			'days'      => '',
-			'time'      => '',
-			'startDate' => '',
-			'seats'     => '',
-			'status'    => 'open',
-		), true );
-		echo ob_get_clean(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		?>
-	</script>
-	<?php
-}
-
-/**
- * @param int|string $i Index.
- * @param array      $row Row.
- * @param bool       $tmpl Template.
- */
-function cm_content_course_schedule_row( $i, $row, $tmpl = false ) {
-	$n = $tmpl ? '__N__' : ( (int) $i + 1 );
-	?>
-	<div class="cm-repeater-item" data-index="<?php echo esc_attr( (string) $i ); ?>">
-		<h4>Lịch <span class="cm-index"><?php echo esc_html( (string) $n ); ?></span></h4>
-		<button type="button" class="button-link-delete cm-remove-row">Xóa</button>
-		<table class="form-table" role="presentation"><tbody>
-			<tr>
-				<th>Mã lớp</th>
-				<td><input class="regular-text" name="cm_schedules[<?php echo esc_attr( (string) $i ); ?>][code]" value="<?php echo esc_attr( (string) ( $row['code'] ?? '' ) ); ?>" placeholder="FD-2612A"></td>
-			</tr>
-			<tr>
-				<th>Ngày học</th>
-				<td><input class="large-text" name="cm_schedules[<?php echo esc_attr( (string) $i ); ?>][days]" value="<?php echo esc_attr( (string) ( $row['days'] ?? '' ) ); ?>" placeholder="Thứ 2 – Thứ 4 – Thứ 6"></td>
-			</tr>
-			<tr>
-				<th>Giờ học</th>
-				<td><input class="regular-text" name="cm_schedules[<?php echo esc_attr( (string) $i ); ?>][time]" value="<?php echo esc_attr( (string) ( $row['time'] ?? '' ) ); ?>" placeholder="19:30 – 21:00"></td>
-			</tr>
-			<tr>
-				<th>Ngày khai giảng</th>
-				<td><input class="regular-text" name="cm_schedules[<?php echo esc_attr( (string) $i ); ?>][startDate]" value="<?php echo esc_attr( (string) ( $row['startDate'] ?? '' ) ); ?>" placeholder="14/12/2026"></td>
-			</tr>
-			<tr>
-				<th>Chỗ trống</th>
-				<td><input class="regular-text" name="cm_schedules[<?php echo esc_attr( (string) $i ); ?>][seats]" value="<?php echo esc_attr( (string) ( $row['seats'] ?? '' ) ); ?>" placeholder="Còn 3 chỗ"></td>
-			</tr>
-			<tr>
-				<th>Status</th>
-				<td>
-					<select name="cm_schedules[<?php echo esc_attr( (string) $i ); ?>][status]">
-						<?php
-						$status = (string) ( $row['status'] ?? 'open' );
-						foreach ( array( 'open', 'soon', 'full' ) as $opt ) {
-							printf( '<option value="%1$s" %2$s>%1$s</option>', esc_attr( $opt ), selected( $status, $opt, false ) );
-						}
-						?>
-					</select>
-				</td>
-			</tr>
-		</tbody></table>
-	</div>
 	<?php
 }
 
@@ -509,7 +514,7 @@ function cm_content_course_skills_render( $post ) {
 	$data = cm_content_get_course_meta( $post->ID );
 	$rows = isset( $data['skillOutcomes'] ) && is_array( $data['skillOutcomes'] ) ? $data['skillOutcomes'] : array();
 	?>
-	<p class="description">Chỉ dùng khi Outcome type = <code>skills</code>. Color gợi ý: <code>emerald</code>, <code>forest</code>, <code>coral</code>, <code>teal</code>. Points: mỗi dòng 1 ý.</p>
+	<p class="description">Mỗi thẻ là một kỹ năng. Nếu khóa cũng có danh sách mục tiêu đầu ra, trang sẽ hiện cả hai phần.</p>
 	<div class="cm-repeater" id="cm-skills-list" data-prefix="cm_skills">
 		<?php foreach ( $rows as $i => $row ) : ?>
 			<?php cm_content_course_skill_row( $i, $row ); ?>
@@ -547,19 +552,32 @@ function cm_content_course_skill_row( $i, $row, $tmpl = false ) {
 		<button type="button" class="button-link-delete cm-remove-row">Xóa</button>
 		<table class="form-table" role="presentation"><tbody>
 			<tr>
-				<th>Skill</th>
+				<th>Kỹ năng</th>
 				<td><input class="regular-text" name="cm_skills[<?php echo esc_attr( (string) $i ); ?>][skill]" value="<?php echo esc_attr( (string) ( $row['skill'] ?? '' ) ); ?>" placeholder="Listening"></td>
 			</tr>
 			<tr>
-				<th>Badge</th>
-				<td><input class="regular-text" name="cm_skills[<?php echo esc_attr( (string) $i ); ?>][badge]" value="<?php echo esc_attr( (string) ( $row['badge'] ?? '' ) ); ?>" placeholder="6.5+"></td>
+				<th>Huy hiệu</th>
+				<td><input class="regular-text" name="cm_skills[<?php echo esc_attr( (string) $i ); ?>][badge]" value="<?php echo esc_attr( (string) ( $row['badge'] ?? '' ) ); ?>" placeholder="Tối thiểu 18/40 câu"></td>
 			</tr>
 			<tr>
-				<th>Color</th>
-				<td><input class="regular-text" name="cm_skills[<?php echo esc_attr( (string) $i ); ?>][color]" value="<?php echo esc_attr( (string) ( $row['color'] ?? 'teal' ) ); ?>" placeholder="teal"></td>
+				<th>Màu thẻ</th>
+				<td>
+					<select name="cm_skills[<?php echo esc_attr( (string) $i ); ?>][color]">
+						<?php
+						$color  = (string) ( $row['color'] ?? 'teal' );
+						$tones  = function_exists( 'cm_content_tone_options' ) ? cm_content_tone_options( 'skill' ) : array();
+						if ( $color && ! isset( $tones[ $color ] ) ) {
+							$tones[ $color ] = array( 'label' => $color );
+						}
+						foreach ( $tones as $opt => $meta ) {
+							printf( '<option value="%s" %s>%s</option>', esc_attr( $opt ), selected( $color, $opt, false ), esc_html( $meta['label'] ) );
+						}
+						?>
+					</select>
+				</td>
 			</tr>
 			<tr>
-				<th>Points (mỗi dòng)</th>
+				<th>Các ý, mỗi dòng một ý</th>
 				<td><textarea class="large-text" rows="4" name="cm_skills[<?php echo esc_attr( (string) $i ); ?>][points]"><?php echo esc_textarea( $points ); ?></textarea></td>
 			</tr>
 		</tbody></table>
@@ -749,31 +767,7 @@ function cm_content_course_save_meta( $post_id ) {
 	}
 	$existing['curriculum'] = $curriculum;
 
-	$schedules_in = isset( $_POST['cm_schedules'] ) && is_array( $_POST['cm_schedules'] ) ? wp_unslash( $_POST['cm_schedules'] ) : array();
-	$schedules    = array();
-	foreach ( $schedules_in as $row ) {
-		if ( ! is_array( $row ) ) {
-			continue;
-		}
-		$code = sanitize_text_field( $row['code'] ?? '' );
-		$days = sanitize_text_field( $row['days'] ?? '' );
-		if ( '' === $code && '' === $days ) {
-			continue;
-		}
-		$status = sanitize_key( $row['status'] ?? 'open' );
-		if ( ! in_array( $status, array( 'open', 'soon', 'full' ), true ) ) {
-			$status = 'open';
-		}
-		$schedules[] = array(
-			'code'      => $code,
-			'days'      => $days,
-			'time'      => sanitize_text_field( $row['time'] ?? '' ),
-			'startDate' => sanitize_text_field( $row['startDate'] ?? '' ),
-			'seats'     => sanitize_text_field( $row['seats'] ?? '' ),
-			'status'    => $status,
-		);
-	}
-	$existing['schedules'] = $schedules;
+	// Schedules live on cm_schedule. Keep any previously stored course rows untouched.
 
 	$skills_in = isset( $_POST['cm_skills'] ) && is_array( $_POST['cm_skills'] ) ? wp_unslash( $_POST['cm_skills'] ) : array();
 	$skills    = array();
@@ -829,7 +823,8 @@ function cm_content_get_courses() {
 			$data['curriculum'] = array_map( 'cm_content_normalize_curriculum_module', $data['curriculum'] );
 		}
 		if ( ! empty( $data['id'] ) ) {
-			$out[] = $data;
+			$data['schedules'] = cm_content_get_course_schedules( $data['id'] );
+			$out[]             = $data;
 		}
 	}
 	return $out;

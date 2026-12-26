@@ -27,7 +27,7 @@ function cm_content_portable_post_types() {
 function cm_content_portable_meta_keys() {
 	return array(
 		'cm_course'   => array( '_cm_course_data', '_cm_course_id' ),
-		'cm_schedule' => array( '_cm_level', '_cm_format', '_cm_date', '_cm_days', '_cm_sessions_per_week', '_cm_time', '_cm_size' ),
+		'cm_schedule' => array( '_cm_level', '_cm_format', '_cm_date', '_cm_days', '_cm_sessions_per_week', '_cm_time', '_cm_size', '_cm_course_ids', '_cm_code', '_cm_seats', '_cm_status' ),
 		'cm_teacher'  => array( '_cm_role', '_cm_score', '_cm_profile_link', '_cm_sections' ),
 		'cm_feedback' => array( '_cm_location', '_cm_rating' ),
 		'cm_faq'      => array(),
@@ -481,6 +481,9 @@ function cm_content_run_import( $overwrite ) {
 	}
 
 	cm_content_mark_seeded_after_import();
+	delete_option( 'cm_content_shared_schedules' );
+	cm_content_migrate_shared_schedules();
+	update_option( 'cm_content_shared_schedules', '1' );
 	cm_content_rrmdir( $extract );
 
 	return $counts;
